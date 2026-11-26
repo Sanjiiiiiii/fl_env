@@ -56,15 +56,15 @@ def dirichlet_partition(labels, num_clients, alpha, num_classes, rng):
     return [np.array(sorted(ci), dtype=np.int64) for ci in client_idx]
 
 
-def build_federated_data(
-    data_root,
-    num_clients,
-    alpha,
-    num_classes=NUM_CLASSES,
-    server_per_class=20,
-    local_test_ratio=0.2,
-    min_local=10,
-    seed=42,
+def build_federated_data(     # 以下の内容をdefaultとして、実行。基本的にはmainから参照を行う。
+    data_root,                # root: データのルートディレクトリパス
+    num_clients,        # num_clients: クライアント数   
+    alpha,              # nonIIDのDirichlet分布のパラメータ
+    num_classes=NUM_CLASSES,    # データを分類するクラスの数  mnist→10
+    server_per_class=20,        # BOBA用のサーバデータのクラスごとの数
+    local_test_ratio=0.2,       # 各クライアントのローカルテストセットの割合
+    min_local=10,               # 各クライアントのローカルデータの最小数
+    seed=42,                    # 乱数シード
 ):
     """連合学習用のデータ一式を組み立てる。
 

@@ -7,6 +7,7 @@
 実装済み:
   none        : 攻撃なし
   label_flip  : ラベルを 1 つずらす (データ汚染)
+  targeted_flip : 特定クラス src のラベルだけを tgt に書き換える (データ汚染, 標的型)
   sign_flip   : 更新の符号を反転 (更新汚染)
   gaussian    : 大きなランダムベクトルを送る (更新汚染)
   ipm         : 正常更新の平均に -gamma を掛けて送る (更新汚染, Xie et al. 2019)
@@ -21,13 +22,19 @@ import math
 import torch
 
 
-def poison_labels(y, num_classes, kind):
+def poison_labels(y, num_classes, kind, params=None):
     if kind == "label_flip":
         return (y + 1) % num_classes
+    if kind == "targeted_flip":
+        params = params or {}
+        src, tgt = int(params["src_class"]), int(params["tgt_class"])
+        y = y.clone()
+        y[y == src] = tgt
+        return y
     return y
 
 
-DATA_ATTACKS = {"label_flip"}
+DATA_ATTACKS = {"label_flip", "targeted_flip"}
 UPDATE_ATTACKS = {"sign_flip", "gaussian", "ipm", "alie"}
 
 
@@ -80,6 +87,7 @@ def describe(kind):
     return {
         "none": "攻撃なし",
         "label_flip": "ラベル反転 (データ汚染)",
+        "targeted_flip": "標的型ラベル反転 src->tgt (データ汚染)",
         "sign_flip": "更新の符号反転",
         "gaussian": "大きなランダム更新",
         "ipm": "内積操作 (正常平均の逆向き)",

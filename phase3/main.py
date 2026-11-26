@@ -22,7 +22,8 @@ import torch
 from attacks import DATA_ATTACKS, describe
 from client import build_client
 from data import build_federated_data
-from metrics import evaluate_clients
+from metrics import evaluate_clients, evaluate_global, linear_probe
+from torch.utils.data import DataLoader, Subset
 from models import build_model
 from server import Server
 
@@ -31,6 +32,7 @@ def set_seed(seed):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+    torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", torch.get_num_threads())))
     torch.cuda.manual_seed_all(seed)
 
 
@@ -64,8 +66,32 @@ def run(args):
         agg_ctx=agg_ctx,
     )
 
-    mal_ids = list(range(args.num_malicious))
-    benign_ids = list(range(args.num_malicious, args.num_clients))
+    # 悪意クライアントの選び方。
+    #   first : c0..c{m-1} 固定 (phase3 初期の実験と同じ)
+    #   random: seed から決まる無作為な m 人。攻撃あり/なしで同じ顔ぶれになる。
+    if args.mal_select == "random":
+        mal_rng = np.random.default_rng(args.seed + 1000)
+        mal_ids = sorted(mal_rng.choice(args.num_clients, args.num_malicious,
+                                        replace=False).tolist())
+    else:
+        mal_ids = list(range(args.num_malicious))
+    benign_ids = [i for i in range(args.num_clients) if i not in mal_ids]
+
+    # 標的型ラベル反転の src/tgt。-1 なら自動で決める:
+    #   src = 「悪意側の保有数」と「正常側の保有数」の小さい方が最大になるクラス
+    #         (悪意側が汚せて、かつ正常側の評価に現れるクラス)
+    #   tgt = 正常側で最も多いクラス (src 以外)
+    n_cls = np.array([cd["label_dist"] * cd["size"] for cd in clients_data])
+    mal_cnt = n_cls[mal_ids].sum(0)
+    ben_cnt = n_cls[benign_ids].sum(0)
+    src, tgt = args.src_class, args.tgt_class
+    if src < 0:
+        src = int(np.argmax(np.minimum(mal_cnt, ben_cnt)))
+    if tgt < 0:
+        order = np.argsort(-ben_cnt)
+        tgt = int(order[0] if order[0] != src else order[1])
+    args.src_class, args.tgt_class = src, tgt
+    target = (src, tgt) if args.attack == "targeted_flip" else None
 
     clients = []
     for i, cd in enumerate(clients_data):
@@ -83,6 +109,7 @@ def run(args):
                 device=device,
                 is_malicious=(i in mal_ids),
                 attack=args.attack,
+                attack_params={"src_class": src, "tgt_class": tgt},
                 lamda=args.lamda,
                 mu=args.mu,
             )
@@ -96,10 +123,15 @@ def run(args):
     sizes = [c.train_size for c in clients]
     print(f"ローカル学習データ数: min={min(sizes)} max={max(sizes)} 合計={sum(sizes)}")
     print(f"評価対象の正常クライアント: {len(benign_ids)}人 "
-          f"(悪意 {len(mal_ids)}人は評価から除外)")
+          f"(悪意 {len(mal_ids)}人は評価から除外) | 悪意 = {mal_ids}")
+    print(f"悪意側の保有データ比率: {sum(sizes[i] for i in mal_ids) / sum(sizes):.3f}")
+    if target is not None:
+        print(f"標的: class {src} -> {tgt} "
+              f"(悪意側 {int(mal_cnt[src])} 件 / 正常側 {int(ben_cnt[src])} 件)")
     print(f"{'=' * 60}\n")
 
     history = []
+    kept_hist = []  # ラウンドごとの「採用された悪意クライアント数」
     for r in range(1, args.rounds + 1):
         t0 = time.time()
 
@@ -120,6 +152,8 @@ def run(args):
                 attack=args.attack,
                 attack_params={"gamma": args.ipm_gamma, "scale": args.attack_scale},
             )
+            if server.last_selected is not None:
+                kept_hist.append(len([i for i in server.last_selected if i in mal_ids]))
 
         if r % args.eval_gap == 0 or r == args.rounds:
             if args.aggregator != "local":
@@ -128,12 +162,25 @@ def run(args):
                 for c in clients:
                     c.set_shared(shared)
             m = evaluate_clients(clients, benign_ids, args.num_classes,
-                                 worst_min_test=args.worst_min_test)
+                                 worst_min_test=args.worst_min_test, target=target)
+            m["global_acc"] = float("nan")
+            if r == args.rounds and args.global_eval > 0:
+                gidx = np.random.default_rng(0).choice(
+                    len(global_test), min(args.global_eval, len(global_test)), replace=False)
+                gl = DataLoader(Subset(global_test, gidx.tolist()), batch_size=256)
+                m["global_acc"] = evaluate_global(clients, benign_ids, gl)
+            m["probe_acc"] = m["probe_min_recall"] = float("nan")
+            if r == args.rounds and args.probe:
+                # Local のときはサーバのモデルが初期値のまま = ランダム特徴の下限になる
+                m["probe_acc"], m["probe_min_recall"] = linear_probe(
+                    server.global_model, global_test, args.num_classes, device)
             m["round"] = r
             m["train_loss"] = float(np.mean(losses))
             m["sec"] = round(time.time() - t0, 1)
             history.append(m)
             sel = server.last_selected
+            m["n_mal_kept"] = (len([i for i in sel if i in mal_ids])
+                               if sel is not None else float("nan"))
             picked = ""
             if sel is not None:
                 n_mal_kept = len([i for i in sel if i in mal_ids])
@@ -142,11 +189,18 @@ def run(args):
                 f"Round {r:3d} | mean {m['mean_acc']:.4f} "
                 f"| worst {m['worst_acc']:.4f}(c{m['worst_id']}) "
                 f"| pooled {m['pooled_acc']:.4f} | min-recall {m['min_recall']:.4f}"
-                f"{picked} | {m['sec']}s"
+                + (f" | ASR {m['asr']:.3f}" if target is not None else "")
+                + (f" | global {m['global_acc']:.4f}" if m['global_acc'] == m['global_acc'] else "")
+                + (f" | probe {m['probe_acc']:.4f}" if m['probe_acc'] == m['probe_acc'] else "")
+                + f"{picked} | {m['sec']}s"
             )
 
     tag = (f"{args.algo}_{args.aggregator}_{args.attack}_a{args.alpha}"
            f"_m{args.num_malicious}of{args.num_clients}_s{args.seed}")
+    if args.mal_select == "random":
+        tag += "_rand"
+    if args.attack == "targeted_flip":
+        tag += f"_t{src}to{tgt}"
     if args.algo == "gpfl":
         tag += f"_lam{args.lamda}_mu{args.mu}"
     os.makedirs(args.out, exist_ok=True)
@@ -156,20 +210,30 @@ def run(args):
     csv_path = os.path.join(args.out, tag + ".csv")
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["round", "train_loss", "mean_acc", "worst_acc", "pooled_acc", "min_recall", "sec"])
+        cols = ["round", "train_loss", "mean_acc", "worst_acc", "pooled_acc",
+                "min_recall", "asr", "global_acc", "probe_acc", "probe_min_recall",
+                "n_mal_kept", "sec"]
+        w.writerow(cols)
         for m in history:
-            w.writerow([m["round"], m["train_loss"], m["mean_acc"], m["worst_acc"],
-                        m["pooled_acc"], m["min_recall"], m["sec"]])
+            w.writerow([m[c] for c in cols])
 
     summary = {
         "config": vars(args),
         "final": history[-1] if history else {},
         "label_dist": [cd["label_dist"].tolist() for cd in clients_data],
+        "sizes": sizes,
+        "mal_ids": mal_ids,
+        "mal_share": sum(sizes[i] for i in mal_ids) / sum(sizes),
+        "mal_kept_per_round": kept_hist,
+        "mal_kept_mean": float(np.mean(kept_hist)) if kept_hist else None,
     }
     with open(os.path.join(args.out, tag + ".json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
 
     print(f"\n保存: {csv_path}")
+    if history:
+        history[-1]["mal_kept_mean"] = summary["mal_kept_mean"]
+        history[-1]["mal_ids"] = mal_ids
     return history
 
 
@@ -199,11 +263,19 @@ def build_parser():
     p.add_argument("--aggregator", type=str, default="fedavg",
                    choices=["fedavg", "multikrum", "median", "trimmedmean", "boba", "local"])
     p.add_argument("--attack", type=str, default="none",
-                   choices=["none", "label_flip", "sign_flip", "gaussian", "ipm", "alie"])
+                   choices=["none", "label_flip", "targeted_flip",
+                            "sign_flip", "gaussian", "ipm", "alie"])
+    p.add_argument("--src_class", type=int, default=-1, help="targeted_flip の元クラス (-1: 自動)")
+    p.add_argument("--tgt_class", type=int, default=-1, help="targeted_flip の先クラス (-1: 自動)")
+    p.add_argument("--mal_select", type=str, default="first", choices=["first", "random"],
+                   help="悪意クライアントの選び方")
+    p.add_argument("--probe", type=int, default=1,
+                   help="最終ラウンドで共有層の線形プローブを測る (0 で無効)")
+    p.add_argument("--global_eval", type=int, default=2000,
+                   help="最終ラウンドで共通テストから使う件数 (0 で無効)")
     p.add_argument("--ipm_gamma", type=float, default=10.0)
     p.add_argument("--attack_scale", type=float, default=10.0)
     return p
-
 
 if __name__ == "__main__":
     args = build_parser().parse_args()

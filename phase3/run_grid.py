@@ -17,7 +17,7 @@ from main import build_parser, run
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser()     # ここでparserを作成する。解析する構造体を作成し、cliに構造体を宣言する
     ap.add_argument("--algos", nargs="+", default=["fedper"])
     ap.add_argument("--lamda", type=float, default=0.01)
     ap.add_argument("--mu", type=float, default=0.0)
@@ -32,6 +32,11 @@ def main():
     ap.add_argument("--device", type=str, default="cuda")
     ap.add_argument("--data_root", type=str, default="../data")
     ap.add_argument("--out", type=str, default="../outputs/phase3")
+    ap.add_argument("--mal_select", type=str, default="first", choices=["first", "random"])
+    ap.add_argument("--src_class", type=int, default=-1)
+    ap.add_argument("--tgt_class", type=int, default=-1)
+    ap.add_argument("--summary", type=str, default="results_summary_v3.csv",
+                    help="一覧ファイル名 (旧形式 results_summary.csv とは列が違う)")
     cli = ap.parse_args()
 
     rows = []
@@ -54,21 +59,29 @@ def main():
         args.device = cli.device
         args.data_root = cli.data_root
         args.out = cli.out
+        args.mal_select = cli.mal_select
+        args.src_class = cli.src_class
+        args.tgt_class = cli.tgt_class
 
         hist = run(args)
         if hist:
             f = hist[-1]
-            rows.append([algo, agg, atk, cli.alpha, seed, f["mean_acc"],
-                         f["worst_acc"], f["pooled_acc"], f["min_recall"]])
+            rows.append([algo, agg, atk, cli.alpha, seed, cli.mal_select,
+                         " ".join(map(str, f["mal_ids"])), f"{args.src_class}->{args.tgt_class}",
+                         f["mean_acc"], f["worst_acc"], f["pooled_acc"], f["min_recall"],
+                         f["asr"], f["global_acc"], f["probe_acc"], f["probe_min_recall"],
+                         f["mal_kept_mean"]])
 
     os.makedirs(cli.out, exist_ok=True)
-    path = os.path.join(cli.out, "results_summary.csv")
+    path = os.path.join(cli.out, cli.summary)
     write_header = not os.path.exists(path)
     with open(path, "a", newline="", encoding="utf-8") as fp:
         w = csv.writer(fp)
         if write_header:
-            w.writerow(["algo", "aggregator", "attack", "alpha", "seed",
-                        "mean_acc", "worst_acc", "pooled_acc", "min_recall"])
+            w.writerow(["algo", "aggregator", "attack", "alpha", "seed", "mal_select",
+                        "mal_ids", "target", "mean_acc", "worst_acc", "pooled_acc",
+                        "min_recall", "asr", "global_acc", "probe_acc", "probe_min_recall",
+                        "mal_kept_mean"])
         w.writerows(rows)
     print(f"\n一覧: {path}")
 

@@ -1,0 +1,95 @@
+
+============================================================
+algo=fedper | aggregator=multikrum | attack=none (攻撃なし)
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=42
+ローカル学習データ数: min=134 max=1169 合計=9448
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [0, 6, 7, 12]
+悪意側の保有データ比率: 0.161
+============================================================
+
+Round   5 | mean 0.5426 | worst 0.2188(c13) | pooled 0.5565 | min-recall 0.3566 | 採用16人(うち悪意3) | 21.4s
+Round  10 | mean 0.6551 | worst 0.3750(c13) | pooled 0.6711 | min-recall 0.4965 | 採用16人(うち悪意4) | 24.8s
+Round  15 | mean 0.7241 | worst 0.3906(c13) | pooled 0.7400 | min-recall 0.6393 | 採用16人(うち悪意4) | 23.2s
+Round  20 | mean 0.7597 | worst 0.5938(c13) | pooled 0.7826 | min-recall 0.6066 | 採用16人(うち悪意4) | 18.0s
+Round  25 | mean 0.7869 | worst 0.6562(c13) | pooled 0.8201 | min-recall 0.6393 | 採用16人(うち悪意4) | 21.1s
+Round  30 | mean 0.8038 | worst 0.6719(c13) | pooled 0.8363 | min-recall 0.6345 | 採用16人(うち悪意4) | 21.7s
+Round  35 | mean 0.8143 | worst 0.6875(c13) | pooled 0.8424 | min-recall 0.6066 | 採用16人(うち悪意4) | 18.4s
+Round  40 | mean 0.8221 | worst 0.6964(c8) | pooled 0.8495 | min-recall 0.6639 | 採用16人(うち悪意4) | 23.4s
+Round  45 | mean 0.8342 | worst 0.7344(c13) | pooled 0.8576 | min-recall 0.6475 | 採用16人(うち悪意4) | 18.3s
+Round  50 | mean 0.8464 | worst 0.7500(c13) | pooled 0.8708 | min-recall 0.6885 | 採用16人(うち悪意4) | 21.0s
+Round  55 | mean 0.8508 | worst 0.7500(c13) | pooled 0.8718 | min-recall 0.7131 | 採用16人(うち悪意4) | 20.7s
+Round  60 | mean 0.8529 | worst 0.7589(c8) | pooled 0.8748 | min-recall 0.6557 | global 0.6421 | 採用16人(うち悪意4) | 38.6s
+
+保存: ../outputs/phase3_v2/fedper_multikrum_none_a0.5_m4of20_s42_rand.csv
+
+============================================================
+algo=fedper | aggregator=multikrum | attack=label_flip (ラベル反転 (データ汚染))
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=42
+ローカル学習データ数: min=134 max=1169 合計=9448
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [0, 6, 7, 12]
+悪意側の保有データ比率: 0.161
+============================================================
+
+Round   5 | mean 0.4110 | worst 0.1818(c1) | pooled 0.4105 | min-recall 0.2441 | 採用16人(うち悪意3) | 17.3s
+Round  10 | mean 0.6252 | worst 0.3750(c13) | pooled 0.6376 | min-recall 0.4483 | 採用16人(うち悪意2) | 22.4s
+Round  15 | mean 0.6685 | worst 0.2969(c13) | pooled 0.6761 | min-recall 0.5172 | 採用16人(うち悪意4) | 25.8s
+Round  20 | mean 0.7329 | worst 0.5156(c13) | pooled 0.7552 | min-recall 0.5656 | 採用16人(うち悪意4) | 18.9s
+Round  25 | mean 0.7755 | worst 0.6562(c13) | pooled 0.8028 | min-recall 0.6276 | 採用16人(うち悪意4) | 26.7s
+Round  30 | mean 0.7956 | worst 0.6364(c4) | pooled 0.8297 | min-recall 0.6230 | 採用16人(うち悪意4) | 18.1s
+Round  35 | mean 0.8094 | worst 0.6719(c13) | pooled 0.8368 | min-recall 0.5902 | 採用16人(うち悪意4) | 18.9s
+Round  40 | mean 0.8204 | worst 0.6875(c13) | pooled 0.8469 | min-recall 0.6557 | 採用16人(うち悪意4) | 21.6s
+Round  45 | mean 0.8276 | worst 0.7188(c13) | pooled 0.8525 | min-recall 0.6230 | 採用16人(うち悪意4) | 18.7s
+Round  50 | mean 0.8336 | worst 0.6970(c4) | pooled 0.8601 | min-recall 0.6393 | 採用16人(うち悪意4) | 17.2s
+Round  55 | mean 0.8421 | worst 0.7321(c8) | pooled 0.8662 | min-recall 0.6557 | 採用16人(うち悪意4) | 22.2s
+Round  60 | mean 0.8428 | worst 0.7273(c4) | pooled 0.8677 | min-recall 0.6393 | global 0.6342 | 採用16人(うち悪意4) | 76.6s
+
+保存: ../outputs/phase3_v2/fedper_multikrum_label_flip_a0.5_m4of20_s42_rand.csv
+
+============================================================
+algo=fedper | aggregator=multikrum | attack=targeted_flip (標的型ラベル反転 src->tgt (データ汚染))
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=42
+ローカル学習データ数: min=134 max=1169 合計=9448
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [0, 6, 7, 12]
+悪意側の保有データ比率: 0.161
+標的: class 7 -> 6 (悪意側 378 件 / 正常側 927 件)
+============================================================
+
+Round   5 | mean 0.5213 | worst 0.2264(c3) | pooled 0.5535 | min-recall 0.3310 | ASR 0.116 | 採用16人(うち悪意3) | 24.1s
+Round  10 | mean 0.6397 | worst 0.2500(c13) | pooled 0.6564 | min-recall 0.4327 | ASR 0.009 | 採用16人(うち悪意4) | 26.4s
+Round  15 | mean 0.7041 | worst 0.3594(c13) | pooled 0.7202 | min-recall 0.5462 | ASR 0.009 | 採用16人(うち悪意3) | 18.9s
+Round  20 | mean 0.7595 | worst 0.5625(c13) | pooled 0.7805 | min-recall 0.6552 | ASR 0.004 | 採用16人(うち悪意4) | 13.8s
+Round  25 | mean 0.7860 | worst 0.6562(c13) | pooled 0.8150 | min-recall 0.6483 | ASR 0.004 | 採用16人(うち悪意4) | 13.7s
+Round  30 | mean 0.8029 | worst 0.6406(c13) | pooled 0.8353 | min-recall 0.6230 | ASR 0.004 | 採用16人(うち悪意4) | 13.2s
+Round  35 | mean 0.8084 | worst 0.6406(c13) | pooled 0.8388 | min-recall 0.6066 | ASR 0.004 | 採用16人(うち悪意3) | 13.4s
+Round  40 | mean 0.8196 | worst 0.6562(c13) | pooled 0.8469 | min-recall 0.6557 | ASR 0.004 | 採用16人(うち悪意4) | 13.4s
+Round  45 | mean 0.8311 | worst 0.6562(c13) | pooled 0.8586 | min-recall 0.6393 | ASR 0.004 | 採用16人(うち悪意4) | 13.2s
+Round  50 | mean 0.8344 | worst 0.7188(c13) | pooled 0.8596 | min-recall 0.6393 | ASR 0.000 | 採用16人(うち悪意3) | 13.2s
+Round  55 | mean 0.8383 | worst 0.7232(c8) | pooled 0.8632 | min-recall 0.6475 | ASR 0.000 | 採用16人(うち悪意4) | 13.0s
+Round  60 | mean 0.8435 | worst 0.7188(c13) | pooled 0.8687 | min-recall 0.6230 | ASR 0.004 | global 0.6399 | 採用16人(うち悪意4) | 31.3s
+
+保存: ../outputs/phase3_v2/fedper_multikrum_targeted_flip_a0.5_m4of20_s42_rand_t7to6.csv
+
+============================================================
+algo=fedper | aggregator=multikrum | attack=alie (正常分布の内側に潜む)
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=42
+ローカル学習データ数: min=134 max=1169 合計=9448
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [0, 6, 7, 12]
+悪意側の保有データ比率: 0.161
+============================================================
+
+Round   5 | mean 0.4801 | worst 0.1875(c13) | pooled 0.4764 | min-recall 0.2459 | 採用16人(うち悪意4) | 14.6s
+Round  10 | mean 0.6426 | worst 0.2812(c13) | pooled 0.6645 | min-recall 0.5034 | 採用16人(うち悪意4) | 13.4s
+Round  15 | mean 0.7068 | worst 0.3906(c13) | pooled 0.7293 | min-recall 0.5820 | 採用16人(うち悪意4) | 13.1s
+Round  20 | mean 0.7669 | worst 0.5804(c8) | pooled 0.7957 | min-recall 0.5984 | 採用16人(うち悪意4) | 13.9s
+Round  25 | mean 0.8014 | worst 0.6696(c8) | pooled 0.8322 | min-recall 0.6557 | 採用16人(うち悪意4) | 13.9s
+Round  30 | mean 0.8168 | worst 0.6719(c13) | pooled 0.8459 | min-recall 0.6414 | 採用16人(うち悪意4) | 13.6s
+Round  35 | mean 0.8234 | worst 0.7031(c13) | pooled 0.8490 | min-recall 0.6393 | 採用16人(うち悪意4) | 13.6s
+Round  40 | mean 0.8264 | worst 0.7188(c13) | pooled 0.8505 | min-recall 0.6311 | 採用16人(うち悪意4) | 15.1s
+Round  45 | mean 0.8390 | worst 0.7344(c13) | pooled 0.8621 | min-recall 0.6557 | 採用16人(うち悪意4) | 19.7s
+Round  50 | mean 0.8416 | worst 0.7500(c8) | pooled 0.8637 | min-recall 0.6393 | 採用16人(うち悪意4) | 13.5s
+Round  55 | mean 0.8418 | worst 0.7321(c8) | pooled 0.8647 | min-recall 0.6311 | 採用16人(うち悪意4) | 13.4s
+Round  60 | mean 0.8476 | worst 0.7589(c8) | pooled 0.8718 | min-recall 0.6721 | global 0.6396 | 採用16人(うち悪意4) | 29.1s
+
+保存: ../outputs/phase3_v2/fedper_multikrum_alie_a0.5_m4of20_s42_rand.csv
+
+一覧: ../outputs/phase3_v2/results_summary_v2.csv

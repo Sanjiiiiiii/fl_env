@@ -30,6 +30,7 @@ class Client:
         device="cpu",
         is_malicious=False,
         attack="none",
+        attack_params=None,
         **kwargs,
     ):
         self.id = client_id
@@ -37,6 +38,7 @@ class Client:
         self.local_epochs = local_epochs
         self.is_malicious = is_malicious
         self.attack = attack
+        self.attack_params = attack_params or {}
         self.label_dist = label_dist  # 真のラベル比率 (解析用)
 
         self.model = copy.deepcopy(model).to(device)
@@ -70,7 +72,7 @@ class Client:
             for x, y in self.train_loader:
                 x, y = x.to(self.device), y.to(self.device)
                 if self.is_malicious:
-                    y = poison_labels(y, num_classes, self.attack)
+                    y = poison_labels(y, num_classes, self.attack, self.attack_params)
                 self.optimizer.zero_grad()
                 loss = self.compute_loss(x, y)
                 loss.backward()

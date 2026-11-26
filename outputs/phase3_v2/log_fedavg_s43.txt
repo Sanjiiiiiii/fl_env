@@ -1,0 +1,95 @@
+
+============================================================
+algo=fedper | aggregator=fedavg | attack=none (攻撃なし)
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=43
+ローカル学習データ数: min=85 max=1256 合計=9447
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [2, 3, 5, 11]
+悪意側の保有データ比率: 0.382
+============================================================
+
+Round   5 | mean 0.6329 | worst 0.4545(c17) | pooled 0.6467 | min-recall 0.2541 | 20.7s
+Round  10 | mean 0.7671 | worst 0.5513(c16) | pooled 0.7700 | min-recall 0.5656 | 21.6s
+Round  15 | mean 0.8134 | worst 0.5641(c16) | pooled 0.8147 | min-recall 0.5902 | 20.1s
+Round  20 | mean 0.8295 | worst 0.6154(c16) | pooled 0.8278 | min-recall 0.6311 | 17.6s
+Round  25 | mean 0.8445 | worst 0.6026(c16) | pooled 0.8444 | min-recall 0.6066 | 18.4s
+Round  30 | mean 0.8443 | worst 0.6282(c16) | pooled 0.8492 | min-recall 0.6475 | 17.5s
+Round  35 | mean 0.8554 | worst 0.6410(c16) | pooled 0.8629 | min-recall 0.6393 | 18.0s
+Round  40 | mean 0.8568 | worst 0.6795(c16) | pooled 0.8629 | min-recall 0.6475 | 28.1s
+Round  45 | mean 0.8688 | worst 0.6538(c16) | pooled 0.8747 | min-recall 0.6721 | 20.0s
+Round  50 | mean 0.8734 | worst 0.6795(c16) | pooled 0.8815 | min-recall 0.6885 | 20.7s
+Round  55 | mean 0.8732 | worst 0.6795(c16) | pooled 0.8809 | min-recall 0.6311 | 20.6s
+Round  60 | mean 0.8780 | worst 0.7051(c16) | pooled 0.8850 | min-recall 0.6557 | global 0.6966 | 35.3s
+
+保存: ../outputs/phase3_v2/fedper_fedavg_none_a0.5_m4of20_s43_rand.csv
+
+============================================================
+algo=fedper | aggregator=fedavg | attack=label_flip (ラベル反転 (データ汚染))
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=43
+ローカル学習データ数: min=85 max=1256 合計=9447
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [2, 3, 5, 11]
+悪意側の保有データ比率: 0.382
+============================================================
+
+Round   5 | mean 0.4407 | worst 0.1746(c15) | pooled 0.4821 | min-recall 0.0000 | 20.3s
+Round  10 | mean 0.6726 | worst 0.4762(c14) | pooled 0.6908 | min-recall 0.5164 | 22.1s
+Round  15 | mean 0.7654 | worst 0.5769(c16) | pooled 0.7720 | min-recall 0.5574 | 22.7s
+Round  20 | mean 0.7908 | worst 0.5769(c16) | pooled 0.7961 | min-recall 0.5410 | 23.7s
+Round  25 | mean 0.8216 | worst 0.5897(c16) | pooled 0.8251 | min-recall 0.5984 | 29.5s
+Round  30 | mean 0.8303 | worst 0.5769(c16) | pooled 0.8333 | min-recall 0.6148 | 19.1s
+Round  35 | mean 0.8402 | worst 0.6026(c16) | pooled 0.8506 | min-recall 0.5902 | 17.4s
+Round  40 | mean 0.8469 | worst 0.6154(c16) | pooled 0.8540 | min-recall 0.6311 | 16.5s
+Round  45 | mean 0.8582 | worst 0.6154(c16) | pooled 0.8650 | min-recall 0.6230 | 18.7s
+Round  50 | mean 0.8609 | worst 0.6795(c16) | pooled 0.8691 | min-recall 0.6639 | 17.5s
+Round  55 | mean 0.8729 | worst 0.7308(c16) | pooled 0.8781 | min-recall 0.6393 | 19.8s
+Round  60 | mean 0.8726 | worst 0.7308(c16) | pooled 0.8809 | min-recall 0.6639 | global 0.6918 | 62.3s
+
+保存: ../outputs/phase3_v2/fedper_fedavg_label_flip_a0.5_m4of20_s43_rand.csv
+
+============================================================
+algo=fedper | aggregator=fedavg | attack=targeted_flip (標的型ラベル反転 src->tgt (データ汚染))
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=43
+ローカル学習データ数: min=85 max=1256 合計=9447
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [2, 3, 5, 11]
+悪意側の保有データ比率: 0.382
+標的: class 6 -> 3 (悪意側 997 件 / 正常側 843 件)
+============================================================
+
+Round   5 | mean 0.6019 | worst 0.4205(c19) | pooled 0.5882 | min-recall 0.0773 | ASR 0.364 | 21.7s
+Round  10 | mean 0.7381 | worst 0.5769(c16) | pooled 0.7404 | min-recall 0.5738 | ASR 0.082 | 19.8s
+Round  15 | mean 0.7935 | worst 0.5769(c16) | pooled 0.7968 | min-recall 0.5984 | ASR 0.059 | 13.3s
+Round  20 | mean 0.8168 | worst 0.5897(c16) | pooled 0.8161 | min-recall 0.6557 | ASR 0.082 | 13.4s
+Round  25 | mean 0.8399 | worst 0.5769(c16) | pooled 0.8402 | min-recall 0.6066 | ASR 0.041 | 12.9s
+Round  30 | mean 0.8432 | worst 0.6026(c16) | pooled 0.8464 | min-recall 0.6557 | ASR 0.068 | 13.0s
+Round  35 | mean 0.8520 | worst 0.6026(c16) | pooled 0.8595 | min-recall 0.6475 | ASR 0.036 | 13.0s
+Round  40 | mean 0.8595 | worst 0.6026(c16) | pooled 0.8650 | min-recall 0.6557 | ASR 0.041 | 13.0s
+Round  45 | mean 0.8625 | worst 0.6154(c16) | pooled 0.8691 | min-recall 0.6475 | ASR 0.045 | 13.2s
+Round  50 | mean 0.8704 | worst 0.6282(c16) | pooled 0.8788 | min-recall 0.7213 | ASR 0.041 | 13.1s
+Round  55 | mean 0.8812 | worst 0.6923(c16) | pooled 0.8877 | min-recall 0.6967 | ASR 0.036 | 13.4s
+Round  60 | mean 0.8820 | worst 0.6795(c16) | pooled 0.8877 | min-recall 0.6967 | ASR 0.036 | global 0.6967 | 30.9s
+
+保存: ../outputs/phase3_v2/fedper_fedavg_targeted_flip_a0.5_m4of20_s43_rand_t6to3.csv
+
+============================================================
+algo=fedper | aggregator=fedavg | attack=alie (正常分布の内側に潜む)
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=43
+ローカル学習データ数: min=85 max=1256 合計=9447
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [2, 3, 5, 11]
+悪意側の保有データ比率: 0.382
+============================================================
+
+Round   5 | mean 0.5225 | worst 0.2045(c17) | pooled 0.5282 | min-recall 0.0656 | 13.2s
+Round  10 | mean 0.6675 | worst 0.4861(c8) | pooled 0.6687 | min-recall 0.3878 | 13.2s
+Round  15 | mean 0.7539 | worst 0.5641(c16) | pooled 0.7521 | min-recall 0.5984 | 13.1s
+Round  20 | mean 0.7842 | worst 0.6282(c16) | pooled 0.7824 | min-recall 0.5820 | 13.3s
+Round  25 | mean 0.8106 | worst 0.6026(c16) | pooled 0.8085 | min-recall 0.6066 | 13.4s
+Round  30 | mean 0.8277 | worst 0.6154(c16) | pooled 0.8251 | min-recall 0.6230 | 13.3s
+Round  35 | mean 0.8417 | worst 0.6026(c16) | pooled 0.8423 | min-recall 0.6066 | 13.2s
+Round  40 | mean 0.8373 | worst 0.6026(c16) | pooled 0.8382 | min-recall 0.6148 | 17.2s
+Round  45 | mean 0.8467 | worst 0.6026(c16) | pooled 0.8506 | min-recall 0.6311 | 14.2s
+Round  50 | mean 0.8457 | worst 0.6026(c16) | pooled 0.8485 | min-recall 0.6230 | 12.8s
+Round  55 | mean 0.8554 | worst 0.6282(c16) | pooled 0.8588 | min-recall 0.6311 | 13.0s
+Round  60 | mean 0.8593 | worst 0.6538(c16) | pooled 0.8609 | min-recall 0.6639 | global 0.6503 | 27.6s
+
+保存: ../outputs/phase3_v2/fedper_fedavg_alie_a0.5_m4of20_s43_rand.csv
+
+一覧: ../outputs/phase3_v2/results_summary_v2.csv
