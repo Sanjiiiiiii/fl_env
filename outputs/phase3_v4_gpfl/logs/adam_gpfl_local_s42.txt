@@ -1,0 +1,23 @@
+
+============================================================
+algo=gpfl | aggregator=local | attack=none (攻撃なし)
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=42
+ローカル学習データ数: min=134 max=1169 合計=9448
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [0, 6, 7, 12]
+悪意側の保有データ比率: 0.161
+============================================================
+
+Round   5 | mean 0.5683 | worst 0.2679(c8) | pooled 0.6391 | min-recall 0.4016 | 15.7s
+Round  10 | mean 0.6840 | worst 0.3438(c13) | pooled 0.7522 | min-recall 0.4545 | 15.5s
+Round  15 | mean 0.7158 | worst 0.4242(c4) | pooled 0.7851 | min-recall 0.5385 | 19.2s
+Round  20 | mean 0.7615 | worst 0.5455(c4) | pooled 0.8140 | min-recall 0.4590 | 15.1s
+Round  25 | mean 0.7903 | worst 0.5758(c4) | pooled 0.8378 | min-recall 0.5574 | 16.9s
+Round  30 | mean 0.7965 | worst 0.5758(c4) | pooled 0.8403 | min-recall 0.5820 | 15.3s
+Round  35 | mean 0.8176 | worst 0.6406(c13) | pooled 0.8581 | min-recall 0.6690 | 16.1s
+Round  40 | mean 0.8215 | worst 0.5455(c4) | pooled 0.8606 | min-recall 0.6690 | 15.1s
+Round  45 | mean 0.8326 | worst 0.6970(c4) | pooled 0.8657 | min-recall 0.6803 | 16.9s
+Round  50 | mean 0.8334 | worst 0.5758(c4) | pooled 0.8723 | min-recall 0.6393 | 16.5s
+Round  55 | mean 0.8364 | worst 0.6364(c4) | pooled 0.8738 | min-recall 0.6639 | 15.9s
+Round  60 | mean 0.8313 | worst 0.6364(c4) | pooled 0.8662 | min-recall 0.6721 | global 0.5798 | probe 0.7312 | 34.8s
+
+保存: ../outputs/phase3_v4_gpfl/gpfl_local_none_a0.5_m4of20_s42_rand_lam0.001_mu0.0_fix1.csv

@@ -45,7 +45,14 @@ def resolve_device(name):
     return name
 
 
+def default_lr(optimizer):
+    """adam: phase3 のこれまでの値 / sgd: PFLlib の既定値"""
+    return {"adam": 1e-3, "sgd": 5e-3}[optimizer]
+
+
 def run(args):
+    if args.lr is None:
+        args.lr = default_lr(args.optimizer)
     set_seed(args.seed)  # 攻撃あり/なしで必ず同じ種を使う (Phase2 ではここがずれていた)
     device = resolve_device(args.device)
 
@@ -112,6 +119,8 @@ def run(args):
                 attack_params={"src_class": src, "tgt_class": tgt},
                 lamda=args.lamda,
                 mu=args.mu,
+                optimizer=args.optimizer,
+                drop_last=args.drop_last,
             )
         )
 
@@ -141,6 +150,13 @@ def run(args):
                 c.set_shared(shared)
 
         losses = [c.train() for c in clients]
+
+        if args.aggregator == "local":
+            # 1 人だけの連合とみなし、自分の更新を自分に配る。FedPer では何も変わらない。
+            # GPFL では、条件入力と固定 GCE の更新に必要
+            # (これがないと条件はゼロ、正則化の目標 GCE は初期の乱数のまま)。
+            for c in clients:
+                c.set_shared(c.get_shared())
 
         if args.aggregator != "local":
             params = [c.get_shared() for c in clients]
@@ -202,7 +218,16 @@ def run(args):
     if args.attack == "targeted_flip":
         tag += f"_t{src}to{tgt}"
     if args.algo == "gpfl":
-        tag += f"_lam{args.lamda}_mu{args.mu}"
+        # fix1: 条件入力の更新と Local の扱いを直した版 (2026-11-30)。旧結果と混ぜない
+        tag += f"_lam{args.lamda}_mu{args.mu}_fix1"
+    if args.optimizer != "adam":
+        tag += f"_{args.optimizer}"
+    if args.lr != default_lr("adam"):
+        tag += f"_lr{args.lr}"
+    if args.batch_size != 32:
+        tag += f"_b{args.batch_size}"
+    if args.drop_last:
+        tag += "_dl"
     os.makedirs(args.out, exist_ok=True)
 
     import csv
@@ -250,7 +275,10 @@ def build_parser():
     p.add_argument("--rounds", type=int, default=100)
     p.add_argument("--local_epochs", type=int, default=1)
     p.add_argument("--batch_size", type=int, default=32)
-    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--optimizer", type=str, default="adam", choices=["adam", "sgd"],
+                   help="全手法共通のローカル最適化器 (PFLlib は sgd)")
+    p.add_argument("--lr", type=float, default=None, help="未指定なら adam: 0.001 / sgd: 0.005")
+    p.add_argument("--drop_last", action="store_true", help="端数バッチを捨てる (PFLlib と同じ)")
     p.add_argument("--eval_gap", type=int, default=5)
     p.add_argument("--worst_min_test", type=int, default=5,
                    help="worst_acc の対象にする最小テスト件数")

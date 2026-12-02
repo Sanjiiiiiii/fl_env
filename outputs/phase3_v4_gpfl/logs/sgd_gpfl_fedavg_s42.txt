@@ -1,0 +1,51 @@
+
+============================================================
+algo=gpfl | aggregator=fedavg | attack=none (攻撃なし)
+alpha=0.5 | malicious=4/20 | rounds=200 | seed=42
+ローカル学習データ数: min=134 max=1169 合計=9448
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [0, 6, 7, 12]
+悪意側の保有データ比率: 0.161
+============================================================
+
+Round   5 | mean 0.4320 | worst 0.2455(c1) | pooled 0.4404 | min-recall 0.1583 | 27.2s
+Round  10 | mean 0.4087 | worst 0.1875(c13) | pooled 0.4283 | min-recall 0.0923 | 24.8s
+Round  15 | mean 0.4214 | worst 0.2455(c1) | pooled 0.4349 | min-recall 0.1583 | 29.5s
+Round  20 | mean 0.4167 | worst 0.2455(c1) | pooled 0.4242 | min-recall 0.2552 | 27.9s
+Round  25 | mean 0.4167 | worst 0.2455(c1) | pooled 0.4242 | min-recall 0.2552 | 30.8s
+Round  30 | mean 0.4167 | worst 0.2455(c1) | pooled 0.4242 | min-recall 0.2552 | 31.7s
+Round  35 | mean 0.4167 | worst 0.2455(c1) | pooled 0.4242 | min-recall 0.2552 | 23.1s
+Round  40 | mean 0.4167 | worst 0.2455(c1) | pooled 0.4242 | min-recall 0.2552 | 23.7s
+Round  45 | mean 0.4167 | worst 0.2455(c1) | pooled 0.4242 | min-recall 0.2552 | 23.0s
+Round  50 | mean 0.4167 | worst 0.2455(c1) | pooled 0.4242 | min-recall 0.2552 | 22.4s
+Round  55 | mean 0.4167 | worst 0.2455(c1) | pooled 0.4242 | min-recall 0.2552 | 22.6s
+Round  60 | mean 0.4167 | worst 0.2455(c1) | pooled 0.4242 | min-recall 0.2552 | 23.9s
+Round  65 | mean 0.4409 | worst 0.2455(c1) | pooled 0.4785 | min-recall 0.2552 | 25.9s
+Round  70 | mean 0.4803 | worst 0.2455(c1) | pooled 0.5099 | min-recall 0.2552 | 24.4s
+Round  75 | mean 0.5055 | worst 0.2679(c8) | pooled 0.5291 | min-recall 0.3310 | 22.3s
+Round  80 | mean 0.5304 | worst 0.3661(c8) | pooled 0.5550 | min-recall 0.3379 | 25.9s
+Round  85 | mean 0.5317 | worst 0.3661(c8) | pooled 0.5580 | min-recall 0.3310 | 25.7s
+Round  90 | mean 0.5432 | worst 0.3125(c13) | pooled 0.5641 | min-recall 0.3566 | 25.4s
+Round  95 | mean 0.5766 | worst 0.3839(c8) | pooled 0.5996 | min-recall 0.3427 | 24.2s
+Round 100 | mean 0.6009 | worst 0.3929(c8) | pooled 0.6199 | min-recall 0.3706 | 23.5s
+Round 105 | mean 0.6081 | worst 0.4018(c8) | pooled 0.6315 | min-recall 0.3636 | 22.6s
+Round 110 | mean 0.6344 | worst 0.4107(c8) | pooled 0.6599 | min-recall 0.3986 | 22.7s
+Round 115 | mean 0.6624 | worst 0.4732(c8) | pooled 0.6929 | min-recall 0.4336 | 23.6s
+Round 120 | mean 0.6865 | worst 0.5312(c13) | pooled 0.7126 | min-recall 0.4895 | 23.4s
+Round 125 | mean 0.7205 | worst 0.5758(c4) | pooled 0.7572 | min-recall 0.5410 | 24.9s
+Round 130 | mean 0.7381 | worst 0.5625(c13) | pooled 0.7714 | min-recall 0.5492 | 23.6s
+Round 135 | mean 0.7433 | worst 0.5625(c13) | pooled 0.7765 | min-recall 0.5410 | 22.1s
+Round 140 | mean 0.7519 | worst 0.5781(c13) | pooled 0.7876 | min-recall 0.5738 | 24.8s
+Round 145 | mean 0.7563 | worst 0.5625(c13) | pooled 0.7947 | min-recall 0.5574 | 25.8s
+Round 150 | mean 0.7659 | worst 0.5781(c13) | pooled 0.8039 | min-recall 0.5738 | 24.4s
+Round 155 | mean 0.7669 | worst 0.5781(c13) | pooled 0.8074 | min-recall 0.5738 | 25.4s
+Round 160 | mean 0.7725 | worst 0.5781(c13) | pooled 0.8135 | min-recall 0.5574 | 25.0s
+Round 165 | mean 0.7765 | worst 0.6094(c13) | pooled 0.8186 | min-recall 0.5738 | 24.6s
+Round 170 | mean 0.7829 | worst 0.6364(c4) | pooled 0.8231 | min-recall 0.5984 | 26.5s
+Round 175 | mean 0.7834 | worst 0.6364(c4) | pooled 0.8246 | min-recall 0.5984 | 24.1s
+Round 180 | mean 0.7853 | worst 0.6364(c4) | pooled 0.8267 | min-recall 0.5984 | 27.1s
+Round 185 | mean 0.7863 | worst 0.6364(c4) | pooled 0.8302 | min-recall 0.5738 | 24.8s
+Round 190 | mean 0.7931 | worst 0.6364(c4) | pooled 0.8343 | min-recall 0.5820 | 22.4s
+Round 195 | mean 0.7996 | worst 0.6364(c4) | pooled 0.8403 | min-recall 0.6148 | 25.8s
+Round 200 | mean 0.8023 | worst 0.6364(c4) | pooled 0.8429 | min-recall 0.6230 | global 0.5188 | probe 0.7633 | 52.7s
+
+保存: ../outputs/phase3_v4_gpfl/gpfl_fedavg_none_a0.5_m4of20_s42_rand_lam0.01_mu0.1_fix1_sgd_lr0.005_b10_dl.csv

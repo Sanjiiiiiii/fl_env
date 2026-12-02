@@ -1,0 +1,23 @@
+
+============================================================
+algo=fedper | aggregator=fedavg | attack=none (攻撃なし)
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=43
+ローカル学習データ数: min=85 max=1256 合計=9447
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [2, 3, 5, 11]
+悪意側の保有データ比率: 0.382
+============================================================
+
+Round   5 | mean 0.6356 | worst 0.4231(c16) | pooled 0.6474 | min-recall 0.1475 | 14.2s
+Round  10 | mean 0.7711 | worst 0.5769(c16) | pooled 0.7727 | min-recall 0.5820 | 13.8s
+Round  15 | mean 0.8120 | worst 0.5641(c16) | pooled 0.8113 | min-recall 0.5820 | 13.9s
+Round  20 | mean 0.8370 | worst 0.6282(c16) | pooled 0.8347 | min-recall 0.6393 | 13.9s
+Round  25 | mean 0.8462 | worst 0.6282(c16) | pooled 0.8464 | min-recall 0.6230 | 13.1s
+Round  30 | mean 0.8517 | worst 0.6282(c16) | pooled 0.8540 | min-recall 0.6721 | 14.1s
+Round  35 | mean 0.8559 | worst 0.6410(c16) | pooled 0.8609 | min-recall 0.6311 | 13.0s
+Round  40 | mean 0.8612 | worst 0.6538(c16) | pooled 0.8671 | min-recall 0.6557 | 13.1s
+Round  45 | mean 0.8721 | worst 0.6667(c16) | pooled 0.8795 | min-recall 0.6639 | 13.1s
+Round  50 | mean 0.8804 | worst 0.6795(c16) | pooled 0.8864 | min-recall 0.7049 | 13.1s
+Round  55 | mean 0.8809 | worst 0.7179(c16) | pooled 0.8884 | min-recall 0.6475 | 13.0s
+Round  60 | mean 0.8864 | worst 0.7179(c16) | pooled 0.8926 | min-recall 0.6721 | global 0.7021 | probe 0.8732 | 39.4s
+
+保存: ../outputs/phase3_v4_gpfl/fedper_fedavg_none_a0.5_m4of20_s43_rand.csv

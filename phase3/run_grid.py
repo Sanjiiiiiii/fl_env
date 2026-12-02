@@ -21,6 +21,10 @@ def main():
     ap.add_argument("--algos", nargs="+", default=["fedper"])
     ap.add_argument("--lamda", type=float, default=0.01)
     ap.add_argument("--mu", type=float, default=0.0)
+    ap.add_argument("--optimizer", type=str, default="adam", choices=["adam", "sgd"])
+    ap.add_argument("--lr", type=float, default=None)
+    ap.add_argument("--batch_size", type=int, default=32)
+    ap.add_argument("--drop_last", action="store_true")
     ap.add_argument("--aggregators", nargs="+",
                     default=["local", "fedavg", "multikrum"])
     ap.add_argument("--attacks", nargs="+", default=["none", "label_flip"])
@@ -35,7 +39,7 @@ def main():
     ap.add_argument("--mal_select", type=str, default="first", choices=["first", "random"])
     ap.add_argument("--src_class", type=int, default=-1)
     ap.add_argument("--tgt_class", type=int, default=-1)
-    ap.add_argument("--summary", type=str, default="results_summary_v3.csv",
+    ap.add_argument("--summary", type=str, default="results_summary_v4.csv",
                     help="一覧ファイル名 (旧形式 results_summary.csv とは列が違う)")
     cli = ap.parse_args()
 
@@ -45,6 +49,10 @@ def main():
         args = build_parser().parse_args([])
         args.algo = algo
         args.lamda = cli.lamda
+        args.optimizer = cli.optimizer
+        args.lr = cli.lr
+        args.batch_size = cli.batch_size
+        args.drop_last = cli.drop_last
         args.mu = cli.mu
         args.aggregator = agg
         args.attack = atk
@@ -66,7 +74,8 @@ def main():
         hist = run(args)
         if hist:
             f = hist[-1]
-            rows.append([algo, agg, atk, cli.alpha, seed, cli.mal_select,
+            rows.append([algo, agg, atk, cli.alpha, seed, args.optimizer, args.lr,
+                         args.batch_size, args.drop_last, args.lamda, args.mu, cli.mal_select,
                          " ".join(map(str, f["mal_ids"])), f"{args.src_class}->{args.tgt_class}",
                          f["mean_acc"], f["worst_acc"], f["pooled_acc"], f["min_recall"],
                          f["asr"], f["global_acc"], f["probe_acc"], f["probe_min_recall"],
@@ -78,7 +87,8 @@ def main():
     with open(path, "a", newline="", encoding="utf-8") as fp:
         w = csv.writer(fp)
         if write_header:
-            w.writerow(["algo", "aggregator", "attack", "alpha", "seed", "mal_select",
+            w.writerow(["algo", "aggregator", "attack", "alpha", "seed", "optimizer", "lr",
+                        "batch_size", "drop_last", "lamda", "mu", "mal_select",
                         "mal_ids", "target", "mean_acc", "worst_acc", "pooled_acc",
                         "min_recall", "asr", "global_acc", "probe_acc", "probe_min_recall",
                         "mal_kept_mean"])

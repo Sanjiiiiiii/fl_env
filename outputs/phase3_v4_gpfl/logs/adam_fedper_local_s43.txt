@@ -1,0 +1,14 @@
+
+============================================================
+algo=fedper | aggregator=local | attack=none (攻撃なし)
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=43
+ローカル学習データ数: min=85 max=1256 合計=9447
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [2, 3, 5, 11]
+悪意側の保有データ比率: 0.382
+============================================================
+
+Round   5 | mean 0.5361 | worst 0.1905(c14) | pooled 0.5992 | min-recall 0.0612 | 14.0s
+Round  10 | mean 0.6330 | worst 0.3175(c15) | pooled 0.6908 | min-recall 0.4898 | 14.3s
+Round  15 | mean 0.6907 | worst 0.3750(c1) | pooled 0.7452 | min-recall 0.5408 | 13.6s
+Round  20 | mean 0.7420 | worst 0.5455(c17) | pooled 0.7727 | min-recall 0.6148 | 14.4s
+Round  25 | mean 0.7593 | worst 0.3864(c17) | pooled 0.7961 | min-recall 0.4508 | 13.1s

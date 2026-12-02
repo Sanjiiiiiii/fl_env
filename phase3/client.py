@@ -31,6 +31,8 @@ class Client:
         is_malicious=False,
         attack="none",
         attack_params=None,
+        optimizer="adam",
+        drop_last=False,
         **kwargs,
     ):
         self.id = client_id
@@ -42,17 +44,25 @@ class Client:
         self.label_dist = label_dist  # 真のラベル比率 (解析用)
 
         self.model = copy.deepcopy(model).to(device)
+        # drop_last=True (PFLlib と同じ) でも、1 バッチに満たない極小クライアントが
+        # 一度も学習しなくなるのは避ける
         self.train_loader = DataLoader(
-            train_dataset, batch_size=batch_size, shuffle=True, drop_last=False
+            train_dataset, batch_size=batch_size, shuffle=True,
+            drop_last=drop_last and len(train_dataset) >= batch_size,
         )
         self.test_loader = DataLoader(test_dataset, batch_size=256, shuffle=False)
         self.train_size = len(train_dataset)
 
         self.criterion = nn.CrossEntropyLoss()
+        self.optimizer_name = optimizer
         self.optimizer = self._build_optimizer(lr)
 
+    def _optimizer_class(self):
+        # SGD は momentum なし (PFLlib と同じ)
+        return {"adam": torch.optim.Adam, "sgd": torch.optim.SGD}[self.optimizer_name]
+
     def _build_optimizer(self, lr):
-        return torch.optim.Adam(self.model.parameters(), lr=lr)
+        return self._optimizer_class()(self.model.parameters(), lr=lr)
 
     def set_shared(self, params):
         self.model.set_shared({k: v.to(self.device) for k, v in params.items()})
@@ -108,19 +118,24 @@ class Client:
 class GPFLClient(Client):
     """GPFL のクライアント。
 
-    PFLlib との違い (意図的な変更):
-      - PFLlib は base+head を SGD、CoV と GCE を別々の SGD で回す。
-        ここでは 1 つの Adam のパラメータ群を 2 つに分け、
-        CoV と GCE の群にだけ weight_decay=mu を掛ける。
-        phase3 の他手法が Adam なので、最適化器の違いが比較に混ざらないようにした。
-      - lamda の既定値を 1.0 ではなく 0.01 にしてある。
-        norm 項はバッチ全体の Frobenius ノルムなのでバッチサイズに比例して大きくなり、
-        lamda=1.0 では損失がこの項に支配される (実測で損失 ≈ 99)。
+    optimizer="sgd" なら PFLlib の clientGPFL と同じ更新になる
+    (3 つの SGD を 1 つにまとめているが、パラメータ群が別なので等価)。
+    著者の CNN 用設定は optimizer=sgd, lr=0.005, batch=10, lamda=0.01, mu=0.1。
+
+    既定は Adam のまま (phase3 の FedPer と最適化器をそろえるため)。
+      - Adam の weight_decay は SGD と効き方が違うので、mu=0.1 をそのまま移しても等価ではない。
+      - norm 項はバッチ全体の Frobenius ノルムなので、バッチサイズの平方根におよそ比例する。
+        lamda を決めるときはバッチサイズと組で考える。
+
+    条件入力は「最後に学習した自分の GCE (集約で上書きされる前)」から、学習 1 回につき 1 度だけ作る。
+    配布は評価前と次ラウンド開始時の 2 回起きるので、2 回目に集約後の GCE から作り直さないこと。
+    第 1 ラウンドは PFLlib と同じく条件入力ゼロ。
     """
 
     def __init__(self, *args, lamda=0.01, mu=0.0, **kwargs):
         self.lamda = lamda
         self.mu = mu
+        self._cond_stale = False  # 学習後、まだ条件入力を作り直していないか
         super().__init__(*args, **kwargs)
 
         d = self.model.feature_dim
@@ -139,7 +154,7 @@ class GPFLClient(Client):
         main, sub = [], []
         for name, p in self.model.named_parameters():
             (sub if name.startswith(("cov.", "gce.")) else main).append(p)
-        return torch.optim.Adam(
+        return self._optimizer_class()(
             [{"params": main, "weight_decay": 0.0},
              {"params": sub, "weight_decay": self.mu}],
             lr=lr,
@@ -155,8 +170,15 @@ class GPFLClient(Client):
             emb * self.sample_per_class.unsqueeze(1)
         ).sum(dim=0).detach().clone()
 
+    def train(self):
+        loss = super().train()
+        self._cond_stale = True
+        return loss
+
     def set_shared(self, params):
-        self._refresh_conditional_inputs()   # 上書き前
+        if self._cond_stale:
+            self._refresh_conditional_inputs()   # 上書き前
+            self._cond_stale = False
         super().set_shared(params)
         self.gce_frozen = copy.deepcopy(self.model.gce).to(self.device)
 
