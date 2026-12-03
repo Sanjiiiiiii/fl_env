@@ -7,29 +7,45 @@ alpha=0.5 | malicious=4/20 | rounds=200 | seed=43
 悪意側の保有データ比率: 0.382
 ============================================================
 
-Round   5 | mean 0.4258 | worst 0.1905(c14) | pooled 0.4353 | min-recall 0.0000 | 17.4s
-Round  10 | mean 0.4385 | worst 0.1905(c14) | pooled 0.4421 | min-recall 0.0000 | 17.6s
-Round  15 | mean 0.4651 | worst 0.3043(c0) | pooled 0.4504 | min-recall 0.0000 | 18.9s
-Round  20 | mean 0.5157 | worst 0.3175(c15) | pooled 0.5179 | min-recall 0.0000 | 17.7s
-Round  25 | mean 0.5716 | worst 0.3175(c15) | pooled 0.5902 | min-recall 0.0510 | 19.0s
-Round  30 | mean 0.6375 | worst 0.3968(c15) | pooled 0.6522 | min-recall 0.2755 | 16.3s
-Round  35 | mean 0.6786 | worst 0.4762(c15) | pooled 0.6894 | min-recall 0.4082 | 18.5s
-Round  40 | mean 0.7189 | worst 0.6032(c15) | pooled 0.7218 | min-recall 0.4836 | 18.0s
-Round  45 | mean 0.7385 | worst 0.6591(c17) | pooled 0.7466 | min-recall 0.5082 | 18.2s
-Round  50 | mean 0.7435 | worst 0.6026(c16) | pooled 0.7438 | min-recall 0.5574 | 18.2s
-Round  55 | mean 0.7570 | worst 0.6136(c17) | pooled 0.7617 | min-recall 0.5164 | 19.7s
-Round  60 | mean 0.7598 | worst 0.5897(c16) | pooled 0.7590 | min-recall 0.5246 | 18.6s
-Round  65 | mean 0.7733 | worst 0.6136(c17) | pooled 0.7748 | min-recall 0.5000 | 18.4s
-Round  70 | mean 0.7741 | worst 0.6136(c17) | pooled 0.7782 | min-recall 0.5410 | 18.4s
-Round  75 | mean 0.7800 | worst 0.5897(c16) | pooled 0.7775 | min-recall 0.5984 | 18.6s
-Round  80 | mean 0.7878 | worst 0.6154(c16) | pooled 0.7913 | min-recall 0.5902 | 18.8s
-Round  85 | mean 0.7856 | worst 0.6136(c17) | pooled 0.7893 | min-recall 0.5000 | 19.2s
-Round  90 | mean 0.7986 | worst 0.6364(c17) | pooled 0.7989 | min-recall 0.5738 | 18.1s
-Round  95 | mean 0.7999 | worst 0.5909(c17) | pooled 0.7996 | min-recall 0.5574 | 17.4s
-Round 100 | mean 0.8001 | worst 0.6136(c17) | pooled 0.8017 | min-recall 0.5410 | 17.1s
-Round 105 | mean 0.7918 | worst 0.5909(c17) | pooled 0.7934 | min-recall 0.5820 | 19.0s
-Round 110 | mean 0.8049 | worst 0.6136(c17) | pooled 0.8065 | min-recall 0.5820 | 17.0s
-Round 115 | mean 0.8119 | worst 0.6136(c17) | pooled 0.8134 | min-recall 0.5328 | 18.5s
-Round 120 | mean 0.8048 | worst 0.6136(c17) | pooled 0.8065 | min-recall 0.5656 | 18.6s
-Round 125 | mean 0.8128 | worst 0.5897(c16) | pooled 0.8147 | min-recall 0.5656 | 20.3s
-Round 130 | mean 0.8149 | worst 0.6136(c17) | pooled 0.8134 | min-recall 0.5738 | 20.1s
+Round   5 | mean 0.4258 | worst 0.1905(c14) | pooled 0.4353 | min-recall 0.0000 | 30.2s
+Round  10 | mean 0.4385 | worst 0.1905(c14) | pooled 0.4421 | min-recall 0.0000 | 27.8s
+Round  15 | mean 0.4651 | worst 0.3043(c0) | pooled 0.4504 | min-recall 0.0000 | 30.6s
+Round  20 | mean 0.5157 | worst 0.3175(c15) | pooled 0.5179 | min-recall 0.0000 | 31.8s
+Round  25 | mean 0.5716 | worst 0.3175(c15) | pooled 0.5902 | min-recall 0.0510 | 27.0s
+Round  30 | mean 0.6375 | worst 0.3968(c15) | pooled 0.6522 | min-recall 0.2755 | 25.7s
+Round  35 | mean 0.6786 | worst 0.4762(c15) | pooled 0.6894 | min-recall 0.4082 | 24.6s
+Round  40 | mean 0.7189 | worst 0.6032(c15) | pooled 0.7218 | min-recall 0.4836 | 32.6s
+Round  45 | mean 0.7385 | worst 0.6591(c17) | pooled 0.7466 | min-recall 0.5082 | 29.7s
+Round  50 | mean 0.7435 | worst 0.6026(c16) | pooled 0.7438 | min-recall 0.5574 | 28.0s
+Round  55 | mean 0.7570 | worst 0.6136(c17) | pooled 0.7617 | min-recall 0.5164 | 34.0s
+Round  60 | mean 0.7598 | worst 0.5897(c16) | pooled 0.7590 | min-recall 0.5246 | 33.4s
+Round  65 | mean 0.7733 | worst 0.6136(c17) | pooled 0.7748 | min-recall 0.5000 | 25.2s
+Round  70 | mean 0.7741 | worst 0.6136(c17) | pooled 0.7782 | min-recall 0.5410 | 38.5s
+Round  75 | mean 0.7800 | worst 0.5897(c16) | pooled 0.7775 | min-recall 0.5984 | 31.1s
+Round  80 | mean 0.7878 | worst 0.6154(c16) | pooled 0.7913 | min-recall 0.5902 | 28.4s
+Round  85 | mean 0.7856 | worst 0.6136(c17) | pooled 0.7893 | min-recall 0.5000 | 31.0s
+Round  90 | mean 0.7986 | worst 0.6364(c17) | pooled 0.7989 | min-recall 0.5738 | 28.8s
+Round  95 | mean 0.7999 | worst 0.5909(c17) | pooled 0.7996 | min-recall 0.5574 | 31.8s
+Round 100 | mean 0.8001 | worst 0.6136(c17) | pooled 0.8017 | min-recall 0.5410 | 25.2s
+Round 105 | mean 0.7918 | worst 0.5909(c17) | pooled 0.7934 | min-recall 0.5820 | 36.5s
+Round 110 | mean 0.8049 | worst 0.6136(c17) | pooled 0.8065 | min-recall 0.5820 | 25.6s
+Round 115 | mean 0.8119 | worst 0.6136(c17) | pooled 0.8134 | min-recall 0.5328 | 32.8s
+Round 120 | mean 0.8048 | worst 0.6136(c17) | pooled 0.8065 | min-recall 0.5656 | 28.7s
+Round 125 | mean 0.8128 | worst 0.5897(c16) | pooled 0.8147 | min-recall 0.5656 | 24.2s
+Round 130 | mean 0.8149 | worst 0.6136(c17) | pooled 0.8134 | min-recall 0.5738 | 27.5s
+Round 135 | mean 0.8189 | worst 0.6154(c16) | pooled 0.8189 | min-recall 0.5984 | 24.8s
+Round 140 | mean 0.8197 | worst 0.6591(c17) | pooled 0.8182 | min-recall 0.5902 | 41.8s
+Round 145 | mean 0.8157 | worst 0.6282(c16) | pooled 0.8140 | min-recall 0.5902 | 26.0s
+Round 150 | mean 0.8173 | worst 0.6410(c16) | pooled 0.8168 | min-recall 0.5492 | 36.0s
+Round 155 | mean 0.8156 | worst 0.6154(c16) | pooled 0.8154 | min-recall 0.6230 | 28.6s
+Round 160 | mean 0.8222 | worst 0.6410(c16) | pooled 0.8196 | min-recall 0.5820 | 29.3s
+Round 165 | mean 0.8290 | worst 0.7045(c17) | pooled 0.8306 | min-recall 0.5574 | 28.9s
+Round 170 | mean 0.8286 | worst 0.7051(c16) | pooled 0.8264 | min-recall 0.5656 | 26.8s
+Round 175 | mean 0.8277 | worst 0.7045(c17) | pooled 0.8292 | min-recall 0.5656 | 39.0s
+Round 180 | mean 0.8267 | worst 0.6818(c17) | pooled 0.8299 | min-recall 0.5410 | 26.7s
+Round 185 | mean 0.8190 | worst 0.6364(c17) | pooled 0.8251 | min-recall 0.5984 | 26.0s
+Round 190 | mean 0.8219 | worst 0.7045(c17) | pooled 0.8258 | min-recall 0.5656 | 31.9s
+Round 195 | mean 0.8268 | worst 0.6923(c16) | pooled 0.8278 | min-recall 0.5984 | 32.5s
+Round 200 | mean 0.8293 | worst 0.6818(c17) | pooled 0.8313 | min-recall 0.5984 | global 0.5958 | probe 0.7604 | 60.3s
+
+保存: ../outputs/phase3_v4_gpfl/fedper_fedavg_none_a0.5_m4of20_s43_rand_sgd_lr0.005_b10_dl.csv

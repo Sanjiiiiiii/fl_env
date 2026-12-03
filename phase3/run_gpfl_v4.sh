@@ -4,7 +4,8 @@
 #   sgd : lr 0.005, batch 10, drop_last, 200 ラウンド。GPFL は lamda 0.01, mu 0.1 (著者の CNN 用設定)
 # 終わったものは done/ に印が残る。止まったら同じコマンドで続きから再開できる。
 cd "$(dirname "$0")"
-source ~/miniconda3/etc/profile.d/conda.sh && conda activate fl_env
+for d in ~/miniconda3 ~/anaconda3; do [ -f $d/etc/profile.d/conda.sh ] && source $d/etc/profile.d/conda.sh && break; done
+conda activate fl_env
 export OMP_NUM_THREADS=3 MKL_NUM_THREADS=3
 export OUT=../outputs/phase3_v4_gpfl
 mkdir -p $OUT/done $OUT/logs

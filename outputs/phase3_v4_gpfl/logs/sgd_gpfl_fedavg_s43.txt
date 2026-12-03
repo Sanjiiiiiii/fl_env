@@ -7,7 +7,45 @@ alpha=0.5 | malicious=4/20 | rounds=200 | seed=43
 悪意側の保有データ比率: 0.382
 ============================================================
 
-Round   5 | mean 0.4377 | worst 0.2857(c9) | pooled 0.4380 | min-recall 0.0000 | 27.0s
-Round  10 | mean 0.4234 | worst 0.2453(c10) | pooled 0.4180 | min-recall 0.0000 | 26.2s
-Round  15 | mean 0.4387 | worst 0.2857(c9) | pooled 0.4387 | min-recall 0.0000 | 22.9s
-Round  20 | mean 0.4377 | worst 0.2857(c9) | pooled 0.4380 | min-recall 0.0000 | 22.8s
+Round   5 | mean 0.4377 | worst 0.2857(c9) | pooled 0.4380 | min-recall 0.0000 | 40.2s
+Round  10 | mean 0.4234 | worst 0.2453(c10) | pooled 0.4180 | min-recall 0.0000 | 38.4s
+Round  15 | mean 0.4387 | worst 0.2857(c9) | pooled 0.4387 | min-recall 0.0000 | 39.8s
+Round  20 | mean 0.4377 | worst 0.2857(c9) | pooled 0.4380 | min-recall 0.0000 | 37.2s
+Round  25 | mean 0.4377 | worst 0.2857(c9) | pooled 0.4380 | min-recall 0.0000 | 37.5s
+Round  30 | mean 0.4387 | worst 0.2857(c9) | pooled 0.4387 | min-recall 0.0000 | 35.7s
+Round  35 | mean 0.4377 | worst 0.2857(c9) | pooled 0.4380 | min-recall 0.0000 | 44.7s
+Round  40 | mean 0.5214 | worst 0.3175(c15) | pooled 0.5234 | min-recall 0.0000 | 40.3s
+Round  45 | mean 0.5501 | worst 0.3175(c15) | pooled 0.5737 | min-recall 0.0000 | 32.7s
+Round  50 | mean 0.5487 | worst 0.3175(c15) | pooled 0.5654 | min-recall 0.0000 | 43.9s
+Round  55 | mean 0.5670 | worst 0.3175(c15) | pooled 0.5813 | min-recall 0.0102 | 34.5s
+Round  60 | mean 0.5635 | worst 0.3175(c15) | pooled 0.5585 | min-recall 0.0510 | 33.6s
+Round  65 | mean 0.5913 | worst 0.3492(c15) | pooled 0.5944 | min-recall 0.1939 | 45.1s
+Round  70 | mean 0.6248 | worst 0.3651(c15) | pooled 0.6136 | min-recall 0.2653 | 42.7s
+Round  75 | mean 0.6550 | worst 0.4861(c8) | pooled 0.6460 | min-recall 0.3909 | 42.8s
+Round  80 | mean 0.6921 | worst 0.5385(c16) | pooled 0.6873 | min-recall 0.5455 | 35.7s
+Round  85 | mean 0.7145 | worst 0.5385(c16) | pooled 0.7121 | min-recall 0.5591 | 35.9s
+Round  90 | mean 0.7306 | worst 0.5385(c16) | pooled 0.7335 | min-recall 0.5738 | 39.5s
+Round  95 | mean 0.7371 | worst 0.5641(c16) | pooled 0.7424 | min-recall 0.5738 | 34.8s
+Round 100 | mean 0.7488 | worst 0.6538(c16) | pooled 0.7521 | min-recall 0.5635 | 34.6s
+Round 105 | mean 0.7621 | worst 0.6591(c17) | pooled 0.7658 | min-recall 0.5656 | 37.0s
+Round 110 | mean 0.7723 | worst 0.6364(c17) | pooled 0.7782 | min-recall 0.5574 | 33.9s
+Round 115 | mean 0.7781 | worst 0.6136(c17) | pooled 0.7858 | min-recall 0.5410 | 37.7s
+Round 120 | mean 0.7859 | worst 0.6136(c17) | pooled 0.7920 | min-recall 0.5492 | 32.1s
+Round 125 | mean 0.7894 | worst 0.6364(c17) | pooled 0.7968 | min-recall 0.5410 | 40.7s
+Round 130 | mean 0.7928 | worst 0.6591(c17) | pooled 0.8003 | min-recall 0.5656 | 41.4s
+Round 135 | mean 0.7994 | worst 0.6364(c17) | pooled 0.8079 | min-recall 0.5902 | 38.5s
+Round 140 | mean 0.7963 | worst 0.6410(c16) | pooled 0.8065 | min-recall 0.5738 | 39.3s
+Round 145 | mean 0.7986 | worst 0.5897(c16) | pooled 0.8072 | min-recall 0.5820 | 32.5s
+Round 150 | mean 0.8005 | worst 0.6282(c16) | pooled 0.8092 | min-recall 0.5410 | 36.9s
+Round 155 | mean 0.8111 | worst 0.5897(c16) | pooled 0.8202 | min-recall 0.5902 | 38.1s
+Round 160 | mean 0.8107 | worst 0.6364(c17) | pooled 0.8182 | min-recall 0.5738 | 38.4s
+Round 165 | mean 0.8081 | worst 0.6136(c17) | pooled 0.8196 | min-recall 0.5492 | 36.1s
+Round 170 | mean 0.8224 | worst 0.6591(c17) | pooled 0.8258 | min-recall 0.5000 | 44.0s
+Round 175 | mean 0.8238 | worst 0.6410(c16) | pooled 0.8264 | min-recall 0.5000 | 34.7s
+Round 180 | mean 0.8190 | worst 0.6364(c17) | pooled 0.8237 | min-recall 0.5082 | 39.3s
+Round 185 | mean 0.8181 | worst 0.6136(c17) | pooled 0.8258 | min-recall 0.5410 | 36.3s
+Round 190 | mean 0.8182 | worst 0.6136(c17) | pooled 0.8251 | min-recall 0.5410 | 38.9s
+Round 195 | mean 0.8254 | worst 0.6136(c17) | pooled 0.8326 | min-recall 0.5574 | 50.2s
+Round 200 | mean 0.8217 | worst 0.6154(c16) | pooled 0.8285 | min-recall 0.5410 | global 0.5865 | probe 0.7750 | 106.7s
+
+保存: ../outputs/phase3_v4_gpfl/gpfl_fedavg_none_a0.5_m4of20_s43_rand_lam0.01_mu0.1_fix1_sgd_lr0.005_b10_dl.csv

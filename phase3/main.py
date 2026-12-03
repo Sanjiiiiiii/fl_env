@@ -11,6 +11,7 @@
 
 import argparse
 import copy
+import itertools
 import json
 import os
 import random
@@ -80,6 +81,15 @@ def run(args):
         mal_rng = np.random.default_rng(args.seed + 1000)
         mal_ids = sorted(mal_rng.choice(args.num_clients, args.num_malicious,
                                         replace=False).tolist())
+    elif args.mal_select == "share":
+        # share: データ分割はそのままに、保有データ比率が --mal_share に最も近い m 人を選ぶ。
+        # 比率が目標から 0.005 以内の組が複数あれば、seed から決まる乱数で 1 つ選ぶ。
+        sz = np.array([cd["size"] for cd in clients_data], dtype=float)
+        combos = list(itertools.combinations(range(args.num_clients), args.num_malicious))
+        err = np.array([abs(sz[list(c)].sum() / sz.sum() - args.mal_share) for c in combos])
+        near = np.flatnonzero(err <= max(err.min(), 0.005))
+        pick = np.random.default_rng(args.seed + 2000).choice(near)
+        mal_ids = list(combos[pick])
     else:
         mal_ids = list(range(args.num_malicious))
     benign_ids = [i for i in range(args.num_clients) if i not in mal_ids]
@@ -215,6 +225,8 @@ def run(args):
            f"_m{args.num_malicious}of{args.num_clients}_s{args.seed}")
     if args.mal_select == "random":
         tag += "_rand"
+    elif args.mal_select == "share":
+        tag += f"_share{args.mal_share}"
     if args.attack == "targeted_flip":
         tag += f"_t{src}to{tgt}"
     if args.algo == "gpfl":
@@ -289,14 +301,16 @@ def build_parser():
     p.add_argument("--lamda", type=float, default=0.01, help="GPFL の norm 項の係数")
     p.add_argument("--mu", type=float, default=0.0, help="GPFL の CoV/GCE の weight_decay")
     p.add_argument("--aggregator", type=str, default="fedavg",
-                   choices=["fedavg", "multikrum", "median", "trimmedmean", "boba", "local"])
+                   choices=["fedavg", "fedavg_eq", "multikrum", "median", "trimmedmean", "boba", "local"])
     p.add_argument("--attack", type=str, default="none",
                    choices=["none", "label_flip", "targeted_flip",
                             "sign_flip", "gaussian", "ipm", "alie"])
     p.add_argument("--src_class", type=int, default=-1, help="targeted_flip の元クラス (-1: 自動)")
     p.add_argument("--tgt_class", type=int, default=-1, help="targeted_flip の先クラス (-1: 自動)")
-    p.add_argument("--mal_select", type=str, default="first", choices=["first", "random"],
+    p.add_argument("--mal_select", type=str, default="first", choices=["first", "random", "share"],
                    help="悪意クライアントの選び方")
+    p.add_argument("--mal_share", type=float, default=0.2,
+                   help="mal_select=share のときの悪意側の保有データ比率の目標")
     p.add_argument("--probe", type=int, default=1,
                    help="最終ラウンドで共有層の線形プローブを測る (0 で無効)")
     p.add_argument("--global_eval", type=int, default=2000,

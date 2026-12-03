@@ -6,6 +6,7 @@
 
 実装済み:
   fedavg      : データ数による加重平均 (防御なしの基準)
+  fedavg_eq   : 均等平均 (データ数を無視。攻撃者の重み = 人数比)
   multikrum   : Blanchard et al. 2017
   median      : 座標ごとの中央値 (Yin et al. 2018)
   trimmedmean : 座標ごとの刈り込み平均 (Yin et al. 2018)
@@ -39,6 +40,11 @@ def fedavg(X, weights=None, ctx=None):
     w = torch.as_tensor(weights, dtype=X.dtype, device=X.device)
     w = w / w.sum()
     return (X * w.unsqueeze(1)).sum(dim=0)
+
+
+def fedavg_eq(X, weights=None, ctx=None):
+    """データ数を無視した均等平均。攻撃者の集約重みを人数比 (m/n) に固定する対照。"""
+    return X.mean(dim=0)
 
 
 def _krum_scores(X, f):
@@ -87,6 +93,7 @@ def boba(X, weights=None, ctx=None):
 
 AGGREGATORS = {
     "fedavg": fedavg,
+    "fedavg_eq": fedavg_eq,
     "multikrum": multikrum,
     "median": median,
     "trimmedmean": trimmedmean,

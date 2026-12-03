@@ -16,6 +16,9 @@ for p in glob.glob(D + "/*.json"):
 
 
 def ms(v):
+    v = [x for x in v if x == x]  # 途中ラウンドの global_acc / probe_acc は NaN (未測定)
+    if not v:
+        return "-"
     return f"{st.mean(v):.3f} ±{st.stdev(v):.3f}" if len(v) > 1 else f"{v[0]:.3f}"
 
 
