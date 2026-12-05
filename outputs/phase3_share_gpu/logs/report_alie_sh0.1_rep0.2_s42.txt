@@ -1,0 +1,26 @@
+GPU: AMD Radeon RX 7800 XT
+
+============================================================
+algo=fedper | aggregator=fedavg | attack=alie (正常分布の内側に潜む)
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=42
+ローカル学習データ数: min=134 max=1169 合計=9448
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [2, 4, 12, 13]
+悪意側の保有データ比率: 0.100
+============================================================
+
+申告データ数の水増し: 悪意側 x2.24 -> 集約での重み 0.200
+MIOpen(HIP): Warning [ParseAndLoadDb] File is unreadable: "/root/anaconda3/envs/fl_env/lib/python3.10/site-packages/_rocm_sdk_libraries/share/miopen/db/gfx1101_30.HIP.fdb.txt"
+Round   5 | mean 0.6093 | worst 0.3929(c8) | pooled 0.6210 | min-recall 0.2857 | 2.0s
+Round  10 | mean 0.7665 | worst 0.5893(c8) | pooled 0.7840 | min-recall 0.4184 | 2.4s
+Round  15 | mean 0.8176 | worst 0.6786(c8) | pooled 0.8360 | min-recall 0.4898 | 2.4s
+Round  20 | mean 0.8285 | worst 0.6964(c8) | pooled 0.8464 | min-recall 0.5204 | 2.4s
+Round  25 | mean 0.8355 | worst 0.6875(c8) | pooled 0.8526 | min-recall 0.5306 | 2.5s
+Round  30 | mean 0.8474 | worst 0.6964(c8) | pooled 0.8648 | min-recall 0.5714 | 2.0s
+Round  35 | mean 0.8483 | worst 0.6875(c8) | pooled 0.8672 | min-recall 0.5816 | 1.9s
+Round  40 | mean 0.8575 | worst 0.7411(c8) | pooled 0.8762 | min-recall 0.5306 | 2.0s
+Round  45 | mean 0.8700 | worst 0.7500(c8) | pooled 0.8861 | min-recall 0.5918 | 1.9s
+Round  50 | mean 0.8728 | worst 0.7679(c8) | pooled 0.8889 | min-recall 0.6633 | 2.0s
+Round  55 | mean 0.8803 | worst 0.7857(c8) | pooled 0.8951 | min-recall 0.6531 | 1.4s
+Round  60 | mean 0.8916 | worst 0.8036(c8) | pooled 0.9036 | min-recall 0.7169 | global 0.6954 | probe 0.8708 | 3.4s
+
+保存: ../outputs/phase3_share_gpu/fedper_fedavg_alie_a0.5_m4of20_s42_share0.1_rep0.2.csv

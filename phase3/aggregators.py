@@ -7,7 +7,8 @@
 実装済み:
   fedavg      : データ数による加重平均 (防御なしの基準)
   fedavg_eq   : 均等平均 (データ数を無視。攻撃者の重み = 人数比)
-  multikrum   : Blanchard et al. 2017
+  multikrum   : Blanchard et al. 2017 (選んだ更新を均等平均)
+  multikrum_w : 選び方は multikrum と同じ。選んだ更新をデータ数で加重平均
   median      : 座標ごとの中央値 (Yin et al. 2018)
   trimmedmean : 座標ごとの刈り込み平均 (Yin et al. 2018)
 
@@ -70,6 +71,19 @@ def multikrum(X, weights=None, ctx=None):
     return X[sel].mean(dim=0)
 
 
+def multikrum_w(X, weights=None, ctx=None):
+    """Multi-Krum で選んだ更新を、申告データ数で重み付けして平均する版。
+
+    選び方は multikrum と同じ (更新どうしの距離だけを見る)。平均だけが FedAvg と同じ加重平均になる。
+    """
+    ctx = {} if ctx is None else ctx
+    multikrum(X, ctx=ctx)
+    sel = ctx["selected"]
+    if weights is None:
+        return X[sel].mean(dim=0)
+    return fedavg(X[sel], [weights[i] for i in sel])
+
+
 def median(X, weights=None, ctx=None):
     return X.median(dim=0).values
 
@@ -95,6 +109,7 @@ AGGREGATORS = {
     "fedavg": fedavg,
     "fedavg_eq": fedavg_eq,
     "multikrum": multikrum,
+    "multikrum_w": multikrum_w,
     "median": median,
     "trimmedmean": trimmedmean,
     "boba": boba,

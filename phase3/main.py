@@ -149,6 +149,17 @@ def run(args):
               f"(悪意側 {int(mal_cnt[src])} 件 / 正常側 {int(ben_cnt[src])} 件)")
     print(f"{'=' * 60}\n")
 
+    # 集約の重み (= 申告データ数)。--report_share > 0 のとき、悪意枠は申告データ数を一律 k 倍に水増しし、
+    # 重みの合計がちょうど report_share になるようにする (実際に学習するデータは変えない)。
+    # 攻撃なしでも水増しは行う (「重みが偏るだけ」の効果を測る対照)。
+    report_weights = [float(c.train_size) for c in clients]
+    if args.report_share > 0:
+        s_mal = sum(report_weights[i] for i in mal_ids)
+        s_ben = sum(report_weights) - s_mal
+        k = args.report_share * s_ben / ((1 - args.report_share) * s_mal)
+        report_weights = [w * k if i in mal_ids else w for i, w in enumerate(report_weights)]
+        print(f"申告データ数の水増し: 悪意側 x{k:.2f} -> 集約での重み {args.report_share:.3f}")
+
     history = []
     kept_hist = []  # ラウンドごとの「採用された悪意クライアント数」
     for r in range(1, args.rounds + 1):
@@ -170,7 +181,7 @@ def run(args):
 
         if args.aggregator != "local":
             params = [c.get_shared() for c in clients]
-            weights = [c.train_size for c in clients]
+            weights = report_weights
             server.step(
                 params,
                 weights=weights,
@@ -227,6 +238,8 @@ def run(args):
         tag += "_rand"
     elif args.mal_select == "share":
         tag += f"_share{args.mal_share}"
+    if args.report_share > 0:
+        tag += f"_rep{args.report_share}"
     if args.attack == "targeted_flip":
         tag += f"_t{src}to{tgt}"
     if args.algo == "gpfl":
@@ -261,6 +274,7 @@ def run(args):
         "sizes": sizes,
         "mal_ids": mal_ids,
         "mal_share": sum(sizes[i] for i in mal_ids) / sum(sizes),
+        "mal_weight": sum(report_weights[i] for i in mal_ids) / sum(report_weights),
         "mal_kept_per_round": kept_hist,
         "mal_kept_mean": float(np.mean(kept_hist)) if kept_hist else None,
     }
@@ -301,7 +315,7 @@ def build_parser():
     p.add_argument("--lamda", type=float, default=0.01, help="GPFL の norm 項の係数")
     p.add_argument("--mu", type=float, default=0.0, help="GPFL の CoV/GCE の weight_decay")
     p.add_argument("--aggregator", type=str, default="fedavg",
-                   choices=["fedavg", "fedavg_eq", "multikrum", "median", "trimmedmean", "boba", "local"])
+                   choices=["fedavg", "fedavg_eq", "multikrum", "multikrum_w", "median", "trimmedmean", "boba", "local"])
     p.add_argument("--attack", type=str, default="none",
                    choices=["none", "label_flip", "targeted_flip",
                             "sign_flip", "gaussian", "ipm", "alie"])
@@ -311,6 +325,8 @@ def build_parser():
                    help="悪意クライアントの選び方")
     p.add_argument("--mal_share", type=float, default=0.2,
                    help="mal_select=share のときの悪意側の保有データ比率の目標")
+    p.add_argument("--report_share", type=float, default=0.0,
+                   help="> 0 なら悪意側が申告データ数を水増しし、集約での重みの合計をこの値にする")
     p.add_argument("--probe", type=int, default=1,
                    help="最終ラウンドで共有層の線形プローブを測る (0 で無効)")
     p.add_argument("--global_eval", type=int, default=2000,
