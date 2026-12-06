@@ -33,22 +33,24 @@ print("(a) 攻撃なしの精度 (seed 平均。seed 別)")
 for sh in [0.1, 0.4]:
     for m in ["mean_acc", "global_acc", "probe_acc"]:
         line = f"  評価対象: 攻撃者 {int(sh * 100)}% の組 | {m:10s}"
-        for agg in ["fedavg", "multikrum", "multikrum_w", "local"]:
+        for agg in ["fedavg", "multikrum", "multikrum_w", "multikrum_nw", "local"]:
             v = get(agg, "none", sh, 0.0, m)
             line += f" | {agg} {np.nanmean(v):.3f}"
         d1 = get("multikrum", "none", sh, 0.0, m) - get("fedavg", "none", sh, 0.0, m)
         d2 = get("multikrum_w", "none", sh, 0.0, m) - get("fedavg", "none", sh, 0.0, m)
-        print(line + f" || MK−FedAvg {np.round(d1 * 100, 1)} / MKw−FedAvg {np.round(d2 * 100, 1)}")
+        d3 = get("multikrum_nw", "none", sh, 0.0, m) - get("fedavg", "none", sh, 0.0, m)
+        print(line + f" || MK−FedAvg {np.round(d1 * 100, 1)} / MKw−FedAvg {np.round(d2 * 100, 1)}"
+              f" / MKnw−FedAvg {np.round(d3 * 100, 1)}")
 
 print("\n(b)(c) 攻撃ありの被害 = FedAvg 攻撃なし − 各条件 (pt, seed 平均 [seed 別]) | 採用された悪意 (/4)")
 conds = [("実際 10%", 0.1, 0.0), ("実際 10% + 申告 40%", 0.1, 0.4), ("実際 40%", 0.4, 0.0)]
-for atk in ["none", "label_flip", "alie"]:
+for atk in ["none", "label_flip", "alie", "ipm"]:
     print(f"--- {atk}")
     for label, sh, rep in conds:
         base = get("fedavg", "none", sh, 0.0, "mean_acc")
         loc = get("local", "none", sh, 0.0, "mean_acc")
         line = f"  {label:20s}"
-        for agg in ["fedavg", "multikrum", "multikrum_w"]:
+        for agg in ["fedavg", "multikrum", "multikrum_w", "multikrum_nw"]:
             if agg == "multikrum" and rep > 0:
                 continue
             v = get(agg, atk, sh, rep, "mean_acc")
@@ -58,5 +60,5 @@ for atk in ["none", "label_flip", "alie"]:
             rel = np.nanmean((base - v) / (base - loc)) * 100
             k = get(agg, atk, sh, rep, "kept")
             ks = f" 悪意採用 {np.nanmean(k):.1f}" if not np.isnan(k).all() else ""
-            line += f" | {agg} {np.nanmean(d):+.1f} {np.round(d, 1)} 余地比 {rel:+.0f}%{ks}"
+            line += f"\n      {agg:13s} {np.nanmean(d):+5.1f} {np.round(d, 1)} 余地比 {rel:+.0f}%{ks}"
         print(line)

@@ -36,6 +36,7 @@ class Server:
             [flatten(p, self.keys).to(self.device) - g for p in client_params_list]
         )
         X = poison_updates(X, mal_idx, attack, attack_params)
+        self.last_norms = X.norm(dim=1).tolist()
 
         ctx = dict(self.agg_ctx)
         delta = self.aggregator(X, weights=weights, ctx=ctx)

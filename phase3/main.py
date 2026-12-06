@@ -162,6 +162,8 @@ def run(args):
 
     history = []
     kept_hist = []  # ラウンドごとの「採用された悪意クライアント数」
+    norm_hist = []  # ラウンドごとの各クライアントの更新ノルム (攻撃後。サーバが見る値)
+    sel_hist = []   # ラウンドごとの採用されたクライアント (Multi-Krum 系のみ)
     for r in range(1, args.rounds + 1):
         t0 = time.time()
 
@@ -191,6 +193,8 @@ def run(args):
             )
             if server.last_selected is not None:
                 kept_hist.append(len([i for i in server.last_selected if i in mal_ids]))
+                sel_hist.append(sorted(server.last_selected))
+            norm_hist.append([round(v, 5) for v in server.last_norms])
 
         if r % args.eval_gap == 0 or r == args.rounds:
             if args.aggregator != "local":
@@ -276,6 +280,8 @@ def run(args):
         "mal_share": sum(sizes[i] for i in mal_ids) / sum(sizes),
         "mal_weight": sum(report_weights[i] for i in mal_ids) / sum(report_weights),
         "mal_kept_per_round": kept_hist,
+        "update_norms_per_round": norm_hist,
+        "selected_per_round": sel_hist,
         "mal_kept_mean": float(np.mean(kept_hist)) if kept_hist else None,
     }
     with open(os.path.join(args.out, tag + ".json"), "w", encoding="utf-8") as f:
@@ -315,7 +321,7 @@ def build_parser():
     p.add_argument("--lamda", type=float, default=0.01, help="GPFL の norm 項の係数")
     p.add_argument("--mu", type=float, default=0.0, help="GPFL の CoV/GCE の weight_decay")
     p.add_argument("--aggregator", type=str, default="fedavg",
-                   choices=["fedavg", "fedavg_eq", "multikrum", "multikrum_w", "median", "trimmedmean", "boba", "local"])
+                   choices=["fedavg", "fedavg_eq", "multikrum", "multikrum_w", "multikrum_nw", "median", "trimmedmean", "boba", "local"])
     p.add_argument("--attack", type=str, default="none",
                    choices=["none", "label_flip", "targeted_flip",
                             "sign_flip", "gaussian", "ipm", "alie"])

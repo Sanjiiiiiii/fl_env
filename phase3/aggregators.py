@@ -9,6 +9,7 @@
   fedavg_eq   : 均等平均 (データ数を無視。攻撃者の重み = 人数比)
   multikrum   : Blanchard et al. 2017 (選んだ更新を均等平均)
   multikrum_w : 選び方は multikrum と同じ。選んだ更新をデータ数で加重平均
+  multikrum_nw: 更新をノルムで割って (向きだけで) 選び、元の更新をデータ数で加重平均
   median      : 座標ごとの中央値 (Yin et al. 2018)
   trimmedmean : 座標ごとの刈り込み平均 (Yin et al. 2018)
 
@@ -84,6 +85,23 @@ def multikrum_w(X, weights=None, ctx=None):
     return fedavg(X[sel], [weights[i] for i in sel])
 
 
+def multikrum_nw(X, weights=None, ctx=None):
+    """向きだけで選ぶ Multi-Krum。
+
+    距離を測る前に各更新をノルムで割る (向きだけを比べる)。データの多いクライアントは
+    更新が大きくなりやすく、普通の Multi-Krum ではそれだけで外れ値扱いされるため。
+    採用したあとは、元の (正規化前の) 更新を申告データ数で加重平均する。
+    注意: 大きさを見なくなるので、向きが正常で大きさだけ極端な攻撃は素通りしうる。
+    """
+    ctx = {} if ctx is None else ctx
+    U = X / X.norm(dim=1, keepdim=True).clamp_min(1e-12)
+    multikrum(U, ctx=ctx)
+    sel = ctx["selected"]
+    if weights is None:
+        return X[sel].mean(dim=0)
+    return fedavg(X[sel], [weights[i] for i in sel])
+
+
 def median(X, weights=None, ctx=None):
     return X.median(dim=0).values
 
@@ -110,6 +128,7 @@ AGGREGATORS = {
     "fedavg_eq": fedavg_eq,
     "multikrum": multikrum,
     "multikrum_w": multikrum_w,
+    "multikrum_nw": multikrum_nw,
     "median": median,
     "trimmedmean": trimmedmean,
     "boba": boba,
