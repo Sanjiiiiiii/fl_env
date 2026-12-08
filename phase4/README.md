@@ -54,7 +54,7 @@ python main.py --algo gpfl --lamda 0.001 --kd 1 --weighting score --aggregator m
 python main.py --algo gpfl --lamda 0.001 --kd 0 --weighting size  --aggregator multikrum_nw # KD・スコアなし
 ```
 
-`--method` は `--algo --kd --weighting --aggregator` をまとめて上書きする。
+`--method` は `--algo --kd --weighting --aggregator` の既定値をまとめて差し替える。これらを明示すれば、明示した値が優先される (2026-12-07 修正。以前は明示しても上書きされていた)。
 GPFL の `--lamda` は phase3 の Adam 組と同じ 0.001 を明示すること (既定値は 0.01)。
 
 ## 新しいオプション
@@ -63,6 +63,7 @@ GPFL の `--lamda` は phase3 の Adam 組と同じ 0.001 を明示すること 
 |---|---|---|
 | `--method` | `deftfl` / `fedkper` | 手法の省略形 |
 | `--kd` | 0 / 1 | FedKPer の適応的知識蒸留 |
+| `--kd_lambda_max` | 実数 (既定 10) | λ の上限。0.3 が現時点で最良 (`outputs/phase4_kd/研究メモ_2026-12-07_KDの強さ.md`) |
 | `--weighting` | `size` / `score` / `score_size` | 集約の重み |
 | `--score_attack` | `none` / `max` | スコア偽装攻撃 (悪意側が最大スコアを申告) |
 

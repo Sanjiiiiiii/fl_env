@@ -66,11 +66,9 @@ METHODS = {
 
 
 def run(args):
-    if getattr(args, "method", ""):
-        for k, v in METHODS[args.method].items():
-            setattr(args, k, v)
     if args.lr is None:
         args.lr = default_lr(args.optimizer)
+    fed_kper.LAMBDA_MAX = args.kd_lambda_max
     set_seed(args.seed)  # 攻撃あり/なしで必ず同じ種を使う (Phase2 ではここがずれていた)
     device = resolve_device(args.device)
 
@@ -284,6 +282,8 @@ def run(args):
         tag += "_dl"
     if args.kd:
         tag += "_kd"
+        if args.kd_lambda_max != 10.0:
+            tag += f"_lmax{args.kd_lambda_max:g}"
     if args.weighting != "size":
         tag += f"_w{args.weighting}"
     if args.score_attack != "none":
@@ -388,6 +388,8 @@ def build_parser():
     p.add_argument("--method", type=str, default="", choices=["", "deftfl", "fedkper"],
                    help="手法の省略形 (先頭の説明を参照)")
     p.add_argument("--kd", type=int, default=0, help="1 で FedKPer の適応的知識蒸留をローカル学習に加える")
+    p.add_argument("--kd_lambda_max", type=float, default=10.0,
+                   help="KD の λ = min(1/CE(教師), この値) の上限。公式は 10")
     p.add_argument("--weighting", type=str, default="size", choices=["size", "score", "score_size"],
                    help="集約の重み: データ数 / FedKPer スコア / スコア×データ数")
     p.add_argument("--score_attack", type=str, default="none", choices=["none", "max"],
@@ -402,8 +404,18 @@ def build_parser():
     p.add_argument("--attack_scale", type=float, default=10.0)
     return p
 
+def parse_args(argv=None):
+    """--method は既定値だけを差し替える。--weighting などを明示すれば、そちらが優先される。"""
+    p = build_parser()
+    args = p.parse_args(argv)
+    if args.method:
+        p.set_defaults(**METHODS[args.method])
+        args = p.parse_args(argv)
+    return args
+
+
 if __name__ == "__main__":
-    args = build_parser().parse_args()
+    args = parse_args()
     if args.attack in DATA_ATTACKS and args.num_malicious == 0:
         print("注意: num_malicious=0 なので攻撃は発生しません。")
     run(args)
