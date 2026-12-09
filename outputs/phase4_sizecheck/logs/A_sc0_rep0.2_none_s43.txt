@@ -1,0 +1,26 @@
+GPU: AMD Radeon RX 7800 XT
+
+============================================================
+algo=gpfl | aggregator=multikrum_nw | attack=none (攻撃なし)
+alpha=0.5 | malicious=4/20 | rounds=60 | seed=43
+ローカル学習データ数: min=85 max=1256 合計=9447
+評価対象の正常クライアント: 16人 (悪意 4人は評価から除外) | 悪意 = [1, 8, 9, 16]
+悪意側の保有データ比率: 0.102
+============================================================
+
+申告データ数の水増し: 悪意側 x2.20 -> 集約での重み 0.200
+MIOpen(HIP): Warning [ParseAndLoadDb] File is unreadable: "/root/anaconda3/envs/fl_env/lib/python3.10/site-packages/_rocm_sdk_libraries/share/miopen/db/gfx1101_30.HIP.fdb.txt"
+Round   5 | mean 0.5920 | worst 0.2045(c17) | pooled 0.6110 | min-recall 0.0519 | 採用16人(うち悪意3) | 4.3s
+Round  10 | mean 0.7425 | worst 0.6190(c14) | pooled 0.7591 | min-recall 0.4486 | 採用16人(うち悪意3) | 4.0s
+Round  15 | mean 0.7985 | worst 0.6591(c17) | pooled 0.8050 | min-recall 0.4579 | 採用16人(うち悪意3) | 4.0s
+Round  20 | mean 0.8186 | worst 0.6591(c17) | pooled 0.8235 | min-recall 0.4766 | 採用16人(うち悪意3) | 3.9s
+Round  25 | mean 0.8452 | worst 0.7500(c17) | pooled 0.8467 | min-recall 0.4766 | 採用16人(うち悪意3) | 4.0s
+Round  30 | mean 0.8504 | worst 0.7045(c17) | pooled 0.8561 | min-recall 0.4860 | 採用16人(うち悪意2) | 4.0s
+Round  35 | mean 0.8736 | worst 0.7500(c17) | pooled 0.8741 | min-recall 0.4486 | 採用16人(うち悪意3) | 4.9s
+Round  40 | mean 0.8787 | worst 0.7273(c17) | pooled 0.8826 | min-recall 0.4486 | 採用16人(うち悪意3) | 3.9s
+Round  45 | mean 0.8916 | worst 0.7955(c17) | pooled 0.8949 | min-recall 0.5234 | 採用16人(うち悪意3) | 3.8s
+Round  50 | mean 0.8950 | worst 0.8182(c17) | pooled 0.8992 | min-recall 0.5514 | 採用16人(うち悪意3) | 4.2s
+Round  55 | mean 0.8980 | worst 0.7955(c17) | pooled 0.9044 | min-recall 0.4953 | 採用16人(うち悪意3) | 3.9s
+Round  60 | mean 0.9034 | worst 0.8409(c17) | pooled 0.9058 | min-recall 0.5327 | global 0.7288 | probe 0.8632 | 採用16人(うち悪意3) | 8.7s
+
+保存: ../outputs/phase4_sizecheck/gpfl_multikrum_nw_none_a0.5_m4of20_s43_share0.1_rep0.2_lam0.001_mu0.0_fix1_kd_lmax0.3.csv

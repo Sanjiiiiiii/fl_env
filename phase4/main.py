@@ -27,10 +27,11 @@ import numpy as np
 import torch
 
 import fed_kper
+from size_check import SizeCheck
 
 from attacks import DATA_ATTACKS, describe
 from client import build_client
-from data import build_federated_data
+from data import ArrayDataset, build_federated_data
 from metrics import evaluate_clients, evaluate_global, linear_probe
 from torch.utils.data import DataLoader, Subset
 from models import build_model
@@ -65,10 +66,19 @@ METHODS = {
 }
 
 
+def add_label_noise(ds, rate, num_classes, rng):
+    """ラベルの一部 (割合 rate) を、別のクラスに一様に置き換えた複製を返す (ノイズは固定。毎ラウンド同じ)。"""
+    y = ds.labels.copy()
+    flip = rng.random(len(y)) < rate
+    y[flip] = (y[flip] + rng.integers(1, num_classes, int(flip.sum()))) % num_classes
+    return ArrayDataset(ds.images, y)
+
+
 def run(args):
     if args.lr is None:
         args.lr = default_lr(args.optimizer)
     fed_kper.LAMBDA_MAX = args.kd_lambda_max
+    args.mal_scale = 1.0  # 適応的な水増しのとき、悪意側の更新の拡大率 (下で決まる)
     set_seed(args.seed)  # 攻撃あり/なしで必ず同じ種を使う (Phase2 ではここがずれていた)
     device = resolve_device(args.device)
 
@@ -84,6 +94,8 @@ def run(args):
     agg_ctx = {"f": args.f, "m": args.num_clients - args.f}
     server = Server(
         copy.deepcopy(global_model),
+        size_check=(SizeCheck(args.size_check_slope, args.size_check_tol) if args.size_check else None),
+        norm_clip=args.norm_clip,
         aggregator=("fedavg" if args.aggregator == "local" else args.aggregator),
         device=device,
         agg_ctx=agg_ctx,
@@ -108,6 +120,13 @@ def run(args):
     else:
         mal_ids = list(range(args.num_malicious))
     benign_ids = [i for i in range(args.num_clients) if i not in mal_ids]
+    # ラベルにノイズの多い正直なクライアント (悪意ではない。評価には含める)。
+    # 正直なクライアントから seed で決まる --noisy_clients 人を選ぶ。
+    noisy_ids = []
+    if args.noisy_clients > 0:
+        noisy_ids = sorted(np.random.default_rng(args.seed + 3000).choice(
+            benign_ids, args.noisy_clients, replace=False).tolist())
+    clean_ids = [i for i in benign_ids if i not in noisy_ids]
 
     # 標的型ラベル反転の src/tgt。-1 なら自動で決める:
     #   src = 「悪意側の保有数」と「正常側の保有数」の小さい方が最大になるクラス
@@ -132,7 +151,9 @@ def run(args):
                 args.algo,
                 client_id=i,
                 model=global_model,
-                train_dataset=cd["train"],
+                train_dataset=(add_label_noise(cd["train"], args.noise_rate, args.num_classes,
+                                               np.random.default_rng(args.seed + 4000 + i))
+                               if i in noisy_ids else cd["train"]),
                 test_dataset=cd["test"],
                 label_dist=cd["label_dist"],
                 batch_size=args.batch_size,
@@ -163,6 +184,9 @@ def run(args):
     if target is not None:
         print(f"標的: class {src} -> {tgt} "
               f"(悪意側 {int(mal_cnt[src])} 件 / 正常側 {int(ben_cnt[src])} 件)")
+    if noisy_ids:
+        print(f"ラベルノイズのある正直なクライアント: {noisy_ids} (ノイズ率 {args.noise_rate}, "
+              f"保有データ比率 {sum(sizes[i] for i in noisy_ids) / sum(sizes):.3f})")
     print(f"{'=' * 60}\n")
 
     # 集約の重み (= 申告データ数)。--report_share > 0 のとき、悪意枠は申告データ数を一律 k 倍に水増しし、
@@ -174,6 +198,10 @@ def run(args):
         s_ben = sum(report_weights) - s_mal
         k = args.report_share * s_ben / ((1 - args.report_share) * s_mal)
         report_weights = [w * k if i in mal_ids else w for i, w in enumerate(report_weights)]
+        if args.adaptive:
+            # 適応的な攻撃者: 正直なクライアントの「ノルム ∝ データ数^0.55」に合わせて、更新を k^0.55 倍にする
+            args.mal_scale = k ** args.adaptive_slope
+            print(f"適応的な水増し: 悪意側の更新を x{args.mal_scale:.2f} に拡大")
         print(f"申告データ数の水増し: 悪意側 x{k:.2f} -> 集約での重み {args.report_share:.3f}")
 
     history = []
@@ -183,6 +211,11 @@ def run(args):
     score_hist = []    # ラウンドごとの各クライアントの申告スコア (weighting が score 系のとき)
     lam_hist = []      # ラウンドごとの各クライアントの知識蒸留 λ の平均 (kd のとき)
     malw_hist = []     # ラウンドごとの悪意側の重みの合計 (選別前)
+    noisyw_hist = []   # ラウンドごとのノイズクライアントの重みの合計 (選別前)
+    noisy_kept_hist = []  # ラウンドごとの選別を通ったノイズクライアント数
+    malw_post_hist = []   # ラウンドごとの悪意側の重みの合計 (水増し検出の後, 選別前)
+    sc_factor_hist = []   # ラウンドごとの各クライアントの重みの縮小率 (水増し検出)
+    clip_hist = []        # ラウンドごとのノルムを切られたクライアント (norm_clip)
     for r in range(1, args.rounds + 1):
         t0 = time.time()
 
@@ -207,17 +240,28 @@ def run(args):
             params = [c.get_shared() for c in clients]
             weights = compute_weights(args, clients, mal_ids, report_weights, score_hist)
             malw_hist.append(sum(weights[i] for i in mal_ids) / sum(weights))
+            if noisy_ids:
+                noisyw_hist.append(sum(weights[i] for i in noisy_ids) / sum(weights))
             server.step(
                 params,
                 weights=weights,
                 mal_idx=mal_ids,
                 attack=args.attack,
-                attack_params={"gamma": args.ipm_gamma, "scale": args.attack_scale},
+                attack_params={"gamma": args.ipm_gamma, "scale": args.attack_scale,
+                               "mal_scale": args.mal_scale},
             )
             if server.last_selected is not None:
                 kept_hist.append(len([i for i in server.last_selected if i in mal_ids]))
                 sel_hist.append(sorted(server.last_selected))
+                if noisy_ids:
+                    noisy_kept_hist.append(len([i for i in server.last_selected if i in noisy_ids]))
             norm_hist.append([round(v, 5) for v in server.last_norms])
+            if server.last_weights is not None:
+                malw_post_hist.append(sum(server.last_weights[i] for i in mal_ids) / sum(server.last_weights))
+            if args.norm_clip > 0:
+                clip_hist.append(server.last_clipped)
+            if args.size_check:
+                sc_factor_hist.append([round(float(v), 4) for v in server.size_check.last_factor])
 
         if r % args.eval_gap == 0 or r == args.rounds:
             if args.aggregator != "local":
@@ -238,6 +282,10 @@ def run(args):
                 # Local のときはサーバのモデルが初期値のまま = ランダム特徴の下限になる
                 m["probe_acc"], m["probe_min_recall"] = linear_probe(
                     server.global_model, global_test, args.num_classes, device)
+            if noisy_ids and r == args.rounds:
+                # ノイズのない正直なクライアント / ノイズクライアントだけの平均精度
+                m["clean_mean_acc"] = evaluate_clients(clients, clean_ids, args.num_classes)["mean_acc"]
+                m["noisy_mean_acc"] = evaluate_clients(clients, noisy_ids, args.num_classes)["mean_acc"]
             m["round"] = r
             m["train_loss"] = float(np.mean(losses))
             m["sec"] = round(time.time() - t0, 1)
@@ -288,6 +336,14 @@ def run(args):
         tag += f"_w{args.weighting}"
     if args.score_attack != "none":
         tag += f"_spoof{args.score_attack}"
+    if args.adaptive and args.report_share > 0:
+        tag += "_adapt"
+    if args.norm_clip > 0:
+        tag += f"_clip{args.norm_clip:g}"
+    if args.size_check:
+        tag += f"_sc{args.size_check_tol:g}" + (f"a{args.size_check_slope:g}" if args.size_check_slope != 0.55 else "")
+    if args.noisy_clients > 0:
+        tag += f"_noisy{args.noisy_clients}r{args.noise_rate:g}"
     os.makedirs(args.out, exist_ok=True)
 
     import csv
@@ -318,6 +374,17 @@ def run(args):
         "kd_lambda_per_round": lam_hist,
         "mal_weight_per_round": malw_hist,
         "mal_weight_mean": float(np.mean(malw_hist)) if malw_hist else None,
+        "mal_weight_post_per_round": malw_post_hist,
+        "mal_weight_post_mean": float(np.mean(malw_post_hist)) if malw_post_hist else None,
+        "size_check_factor_per_round": sc_factor_hist,
+        "clipped_per_round": clip_hist,
+        "mal_scale": args.mal_scale,
+        "noisy_ids": noisy_ids,
+        "noisy_share": sum(sizes[i] for i in noisy_ids) / sum(sizes),
+        "noisy_weight_per_round": noisyw_hist,
+        "noisy_weight_mean": float(np.mean(noisyw_hist)) if noisyw_hist else None,
+        "noisy_kept_per_round": noisy_kept_hist,
+        "noisy_kept_mean": float(np.mean(noisy_kept_hist)) if noisy_kept_hist else None,
     }
     with open(os.path.join(args.out, tag + ".json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
@@ -390,6 +457,22 @@ def build_parser():
     p.add_argument("--kd", type=int, default=0, help="1 で FedKPer の適応的知識蒸留をローカル学習に加える")
     p.add_argument("--kd_lambda_max", type=float, default=10.0,
                    help="KD の λ = min(1/CE(教師), この値) の上限。公式は 10")
+    p.add_argument("--adaptive", type=int, default=0,
+                   help="1: 適応的な水増し。--report_share の倍率 k に合わせ、悪意側の更新を k^adaptive_slope 倍に拡大する")
+    p.add_argument("--adaptive_slope", type=float, default=0.55,
+                   help="適応的な攻撃者が想定する「ノルム ∝ データ数^slope」の傾き")
+    p.add_argument("--norm_clip", type=float, default=0.0,
+                   help="> 0 なら、各更新のノルムを (この値 × ノルムの中央値) で切る (集約の前)")
+    p.add_argument("--size_check", type=int, default=0,
+                   help="1 で申告データ数の水増し検出 (更新ノルムとの整合性, size_check.py) を使う")
+    p.add_argument("--size_check_tol", type=float, default=1.5,
+                   help="水増し検出: 申告がノルムから逆算したデータ数のこの倍率を超えた分だけ重みを縮める")
+    p.add_argument("--size_check_slope", type=float, default=0.55,
+                   help="水増し検出: 更新ノルム ∝ データ数^slope の傾き (固定)")
+    p.add_argument("--noisy_clients", type=int, default=0,
+                   help="ラベルにノイズの多い正直なクライアントの人数 (悪意ではない, 評価に含める)")
+    p.add_argument("--noise_rate", type=float, default=0.5,
+                   help="noisy_clients のラベルを別のクラスに置き換える割合")
     p.add_argument("--weighting", type=str, default="size", choices=["size", "score", "score_size"],
                    help="集約の重み: データ数 / FedKPer スコア / スコア×データ数")
     p.add_argument("--score_attack", type=str, default="none", choices=["none", "max"],
